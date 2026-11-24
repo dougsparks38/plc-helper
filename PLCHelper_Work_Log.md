@@ -3,6 +3,15 @@
 
 ---
 
+### 2026-11-24 — no job number — TASK_016 built: delete null-value memory tags from one Ignition folder
+- **Work done:** Built `delete_null_memory_tags.py`, an Ignition 8.3 Designer Script Console script (Jython 2.7). It walks one named tag folder and its sub-folders and lists every atomic memory tag whose value is null; `MODE = "DELETE"` deletes exactly that list and prints each failure. Default `DRY_RUN`. Added TASK_016 to `PLCHelper_Tasks.md` (catalog row and write-up). Logic checked outside Ignition with a mock `system` object (selection, skips, refusals, delete-result handling). Built; awaiting Doug's first dry run.
+- **What failed / what fixed it:** nothing.
+- **Decisions:** Doug's requirements: DRY_RUN default, single MODE switch, empty FOLDER refused, folders and UDT instances/definitions never touched, 0/False/empty string kept. Agent's: browse one level at a time and enter folders only (a recursive browse would reach UDT members); `getConfiguration` not used because it omits default properties and memory is the default value source.
+- **Learned:** see TASK_016, "API behaviour relied on" and "Open Questions / Notes".
+- **Open / follow-up:** TASK_016 Open Questions (null-value quality, delete permission) settled by Doug's first runs.
+- **Billing note:** not job-specific; tool work.
+- **Source:** PLCHelper dispatch from the Assistant session, 2026-11-24.
+
 ### 2026-11-16 — no job number — TASK_015 recorded (scheduled daily CSV export of Edge tag history); new local-only area
 - **Work done:** Added TASK_015 to `PLCHelper_Tasks.md` (status Idea, catalog row added): purpose, CSV and `last_run.txt` formats, design decisions, the build method and lessons from a temporary Ignition Edge history export that Doug built, ran and removed, so it can be rebuilt on another job. Created a git-ignored `Local_Only\` folder (new `.gitignore` line) and put full copies of the job-specific files in `Local_Only\Edge_History_Export\`. No pushed reference script: the live script holds tag names. Finished.
 - **What failed / what fixed it:** nothing.

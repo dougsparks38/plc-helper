@@ -47,6 +47,7 @@ once the spec is solid.
 | TASK_013 | Extract an equipment's IO points from a job's IO list into its Device Index | Implemented (manual by design — scripting not planned) | Given an equipment ID (e.g. `BL-1`), find its rows in the job's coworker-maintained IO list and append one row per IO point to that job's own Tags/Device index, following that job's column convention — re-derived from the Device Index's existing rows every time, never hardcoded across jobs. Tag names/descriptions are **always transcribed verbatim** (standing rule); any naming fix happens later, by Doug, in the PLC program. First run 2026-09-24: Blue Sky BL-1, 6 points. |
 | TASK_014 | Bind existing Ignition memory tags to PLC addresses from a vendor comms-list PDF | Implemented (2026-10-19); Ignition import **not yet validated** | Two scripts with a reviewable CSV between them. `pdf_comms_list_to_csv.py` reads vendor "data communication list" PDFs into one tag-map CSV (rows rebuilt from word positions, never matched by order; a section whose counts or table-cell order disagree is stopped and reported). `csv_to_ignition_opc_tags.py` turns the reviewed CSV plus the existing tag export plus one hand-bound sample tag into a new import JSON with each listed tag bound as a plain OPC atomic tag. |
 | TASK_015 | Scheduled daily CSV export of tag history from an Ignition Edge gateway | Idea | An hourly Gateway Event Scheduled script calls a Project Library script that queries the Edge historian for a tag list and writes one CSV per calendar day (7-day catch-up, already-written days skipped, never overwrites, `last_run.txt` status file, `TEST_MODE` staged test). Built and run on one job, then removed; method and lessons recorded so it can be rebuilt. Job-specific files are local-only in `Local_Only\Edge_History_Export\`. |
+| TASK_016 | Delete null-value memory tags from one Ignition tag folder | Built 2026-11-24, awaiting Doug's first dry run — `delete_null_memory_tags.py` | Designer Script Console script (8.3, Jython 2.7). Walks one named folder and its sub-folders and lists every atomic memory tag whose current value is null; `MODE = "DELETE"` deletes exactly that list and reports each per-tag result. Default `DRY_RUN`. Never touches folders, non-memory tags, UDT instances or definitions, read-only or unreadable tags, or the System provider. |
 
 ---
 
@@ -4263,7 +4264,96 @@ WARN and ERROR lines per day.
 
 ---
 
-*Last updated: November 16, 2026 — added TASK_015 (scheduled daily CSV
+## TASK_016 — Delete null-value memory tags from one Ignition tag folder
+
+**Status:** Built 2026-11-24 as `delete_null_memory_tags.py`, awaiting
+Doug's first dry run in the Designer Script Console (Ignition 8.3.10).
+
+### Purpose
+
+Clear out memory tags that hold no value (null) from one tag folder, for
+example tags left behind after a bulk import, without touching anything
+else. A dry run lists them first; the same script deletes exactly that list
+when switched to DELETE.
+
+### Inputs
+
+Settings at the top of the script, edited by hand:
+
+| Setting | Meaning |
+|---|---|
+| `PROVIDER` | Tag provider name without brackets. Default `"default"`. `System` is refused. |
+| `FOLDER` | Folder under the provider, e.g. `"SomeFolder"` or `"Parent/Child"`. Empty (the whole provider) is refused; the path must be a folder (a UDT instance or a missing path is refused). |
+| `MODE` | Exactly `"DRY_RUN"` (default, list only) or `"DELETE"`. Any other value is refused. |
+| `OUTPUT_FILE` | Optional full path; if set, the selected list is also written there (UTF-8, one full tag path per line). Empty by default. |
+
+### Process
+
+1. Check the settings; refuse and print why if any is unsafe.
+2. Confirm the start path is a folder (browse its parent for that name).
+3. Walk the folder one level at a time with `system.tag.browse`, entering
+   folders only. UDT instances and UDT definitions are listed as skipped and
+   never entered, so UDT members are never reached.
+4. Atomic tags with `valueSource` other than `memory` are skipped (reason
+   gives the value source: opc, expr, derived, reference, db).
+5. Read the value and the `readOnly` property of every memory tag with
+   `system.tag.readBlocking`. Skipped: value quality not Good, `readOnly`
+   not readable, or read-only. Selected: value is `None`. Kept (listed as
+   skipped non-null): any other value, including 0, False and empty string.
+6. Print the settings, the selected list (sorted, `[provider]Folder/Tag`),
+   the kept non-null list, the skipped list with reasons, and the counts.
+7. Write `OUTPUT_FILE` if set.
+8. DRY_RUN: print "DRY RUN - nothing deleted" (also printed at the start).
+   DELETE: call `system.tag.deleteTags` on the selected list, check each
+   returned QualityCode with `isGood()`, print the success count and every
+   failure with its code.
+
+### Outputs
+
+Script Console text (settings, three lists, counts, delete results) and the
+optional text file. No change to anything in DRY_RUN.
+
+### API behaviour relied on (Ignition 8.3 docs, read 2026-11-24)
+
+- `system.tag.browse(path, filter)` returns a Results object;
+  `getResults()` gives node dictionaries with `fullPath` (convert with
+  `str()`), `name`, `tagType`, `hasChildren`; atomic tags add `dataType`,
+  `valueSource`, `value`. Default browse is not recursive.
+- `system.tag.readBlocking(paths)` returns one QualifiedValue per path
+  (`.value`, `.quality`); a path with no property reads the Value; a
+  `.readOnly` property path reads that property.
+- Tag Properties: `valueSource` values `memory`, `opc`, `expr`, `derived`,
+  `reference`, `db`; `readOnly` is a Boolean security property; `tagType`
+  values include `Folder`, `AtomicTag`, `UdtInstance`, `UdtType`.
+- `system.tag.deleteTags(paths)` returns one QualityCode per path; deleting
+  a folder deletes everything under it (the script never passes a folder).
+- QualityCode `isGood()` is True only for Good quality.
+- `system.tag.getConfiguration` was not used: it returns only properties
+  not at their default, and `valueSource` memory is the default.
+
+### Official sources
+
+- https://www.docs.inductiveautomation.com/docs/8.3/appendix/scripting-functions/system-tag/system-tag-browse
+- https://www.docs.inductiveautomation.com/docs/8.3/appendix/scripting-functions/system-tag/system-tag-readBlocking
+- https://www.docs.inductiveautomation.com/docs/8.3/appendix/scripting-functions/system-tag/system-tag-deleteTags
+- https://www.docs.inductiveautomation.com/docs/8.3/appendix/scripting-functions/system-tag/system-tag-getConfiguration
+- https://www.docs.inductiveautomation.com/docs/8.3/platform/tags/tag-properties
+- https://docs.inductiveautomation.com/docs/8.3/appendix/reference-pages/scripting-object-reference
+
+### Open Questions / Notes
+
+- Not confirmed in the docs: the quality a memory tag reports when its
+  value is null. If null memory tags read with a quality other than Good,
+  the script skips them ("value quality not Good ..., null value") rather
+  than selecting them; the first dry run shows which.
+- Tag Editing permission and Designer-scope behaviour of `deleteTags` are
+  shown only by a real DELETE run; every failure is printed.
+
+---
+
+*Last updated: November 24, 2026 — added TASK_016 (Script Console script
+that lists, and in DELETE mode deletes, null-value memory tags in one tag
+folder). Prior update, November 16, 2026 — added TASK_015 (scheduled daily CSV
 export of tag history from an Ignition Edge gateway: method, design
 decisions and lessons; job-specific files held local-only). Prior update,
 October 19, 2026 — added TASK_014 (bind existing Ignition
