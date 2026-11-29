@@ -48,6 +48,8 @@ once the spec is solid.
 | TASK_014 | Bind existing Ignition memory tags to PLC addresses from a vendor comms-list PDF | Implemented (2026-10-19); Ignition import **not yet validated** | Two scripts with a reviewable CSV between them. `pdf_comms_list_to_csv.py` reads vendor "data communication list" PDFs into one tag-map CSV (rows rebuilt from word positions, never matched by order; a section whose counts or table-cell order disagree is stopped and reported). `csv_to_ignition_opc_tags.py` turns the reviewed CSV plus the existing tag export plus one hand-bound sample tag into a new import JSON with each listed tag bound as a plain OPC atomic tag. |
 | TASK_015 | Scheduled daily CSV export of tag history from an Ignition Edge gateway | Idea | An hourly Gateway Event Scheduled script calls a Project Library script that queries the Edge historian for a tag list and writes one CSV per calendar day (7-day catch-up, already-written days skipped, never overwrites, `last_run.txt` status file, `TEST_MODE` staged test). Built and run on one job, then removed; method and lessons recorded so it can be rebuilt. Job-specific files are local-only in `Local_Only\Edge_History_Export\`. |
 | TASK_016 | Delete null-value memory tags from one Ignition tag folder | Built 2026-11-24, awaiting Doug's first dry run — `delete_null_memory_tags.py` | Designer Script Console script (8.3, Jython 2.7). Walks one named folder and its sub-folders and lists every atomic memory tag whose current value is null; `MODE = "DELETE"` deletes exactly that list and reports each per-tag result. Default `DRY_RUN`. Never touches folders, non-memory tags, UDT instances or definitions, read-only or unreadable tags, or the System provider. |
+| TASK_017 | Find and clean up orphaned Perspective views on an Ignition Edge gateway | Built 2026-11-29, awaiting Doug's review — `ignition_view_orphans.py` + skill `ignition-screen-orphans` | Compares a fresh Edge project export with a fresh main export and lists every Edge-only view (left behind because an import never removes views), with a reference check that ignores references from views also being removed. Read-only `check` of the approved list; optional `rename` (to `zz delete <name>`) and `delete` modes write a new zip and never touch an input. Safest route is doing the renames and deletes by hand in the Edge Designer from the list. |
+| TASK_018 | Report unused Perspective views on the main Ignition development gateway | Built 2026-11-29, awaiting Doug's review — `ignition_view_orphans.py unused` + skill `ignition-unused-views-main` | Report-only. From ONE fresh main project export, lists every view no other view, page, dock, popup, script or param uses (UNUSED), views used only by unused views (UNUSED-CHAIN), views only a bound view path could reach (DYNAMIC-REVIEW) and page/dock entry points (PAGE-ENTRY). Writes a CSV only; never renames or deletes anything and never changes the export. Any change on main is Doug's, by hand in Designer. |
 
 ---
 
@@ -4351,7 +4353,199 @@ optional text file. No change to anything in DRY_RUN.
 
 ---
 
-*Last updated: November 24, 2026 — added TASK_016 (Script Console script
+## TASK_017 — Find and clean up orphaned Perspective views on an Ignition Edge gateway
+
+**Status:** Built 2026-11-29 as `ignition_view_orphans.py` (stdlib Python 3)
+with `ignition_view_orphans - help.md`, `test_ignition_view_orphans.py` and
+the skill `.claude/skills/ignition-screen-orphans/SKILL.md` ("Ignition Screen
+Orphan Identification and Deletion"). Awaiting Doug's review.
+
+### Purpose
+
+The Edge project is synced by exporting the main project and importing it
+into Edge. The import never removes views deleted or renamed on main, so
+Edge collects leftovers. This lists them safely and helps remove them. Only
+Edge is changed; main is never touched; no input zip is ever modified.
+
+### Inputs
+
+A fresh Edge project export zip and a fresh main project export zip
+(Ignition 8.3). For `check`/`rename`: the reviewed list (the `propose` CSV
+with unapproved rows deleted).
+
+### Export zip structure relied on (confirmed from real 8.3 exports)
+
+- Root: `project.json`, `com.inductiveautomation.perspective/`,
+  `com.inductiveautomation.vision/`, `ignition/`. No directory entries,
+  forward slashes, DEFLATE.
+- A view is a folder `com.inductiveautomation.perspective/views/<folders>/<ViewName>/`
+  holding `resource.json` (what makes it a view), `view.json`, sometimes
+  `thumbnail.png`. Plain folders have no `resource.json`. `resource.json`
+  holds no name or path, so a rename is just a folder rename.
+- Page configuration: `page-config/config.json` (`pages."<url>".viewPath`,
+  docks, `sharedDocks`); session props: `session-props/props.json`.
+- Names can hold spaces and `&`; matched exactly and case-sensitively. The
+  `zz delete` prefix is matched without regard to case.
+
+### Process
+
+1. `propose`: candidates = Edge views not on main. References are collected
+   from every Edge view, page-config and session-props: `ia.display.view`
+   `props.path` (only that type; `ia.display.icon` also uses `props.path`),
+   event action `config.viewPath`, `params.*` and `props.params.*` strings
+   equal to a view path, quoted view paths in
+   `openPopup`/`openDock`/`toggleDock`/`navigate` calls in any script text,
+   page-config/session-props `viewPath`, and as a safety net any other
+   string exactly equal to a view path (kind `string:<key>`). A bound
+   `props.path` is recorded as dynamic. Fixed point: start with every
+   candidate removed; a candidate referenced by a kept source (or named in a
+   kept dynamic binding) is kept, which may make its own references count;
+   repeat until stable. Verdicts PROPOSE / REFERENCED-KEEP / DYNAMIC-REVIEW
+   (DYNAMIC-REVIEW is treated as kept). Broken references are printed
+   separately for kept and proposed sources; `zz delete` views also on main
+   are printed.
+2. `check` (read only): missing from Edge, still referenced by kept views
+   (kept = not listed and not already `zz delete`), named in a kept dynamic
+   binding, still on main (`--main` optional, warned when absent). Exit 2 on
+   any problem.
+3. `rename`: new zip, each listed view's last segment prefixed `zz delete `;
+   views with any `zz delete` segment skipped. All checks run first; any
+   refusal writes nothing. Refuses an existing target view/folder (no
+   override), a referenced view (override `--force`), a view folder holding
+   sub-folders.
+4. `delete`: items = every path cut at its first `zz delete` segment (whole
+   subtrees). Lists them, typed `DELETE` confirmation unless `--yes`.
+   Refuses a referenced view, or one on main when `--main` is given, unless
+   `--force`. Warns when main still has the un-prefixed name.
+5. Output zips: `project.json` first, every other entry copied with the same
+   bytes and date, DEFLATE, no directory entries; CRC test and
+   `project.json` check after writing; input SHA-256 compared before and
+   after every run. `--out` must be new and not an input.
+
+### Outputs
+
+The `propose` CSV (`view path, already_zz_delete, referenced_by, verdict`)
+and printout; `check` report; optional new zips from `rename`/`delete`.
+
+### First run (2026-11-29, real job exports, scratchpad only)
+
+Edge 170 views, main 149, 149 in both, 21 Edge-only: 14 already `zz delete`
+(including a `zz delete` folder with 3 views), 7 not yet renamed. All 21
+PROPOSE: 3 are used only by `zz delete` views (proposed by the fixed point),
+4 are unreferenced. One broken reference (a missing view embedded 4 times),
+found inside a `zz delete` view, so it goes with it. Also found: one
+`zz delete` view exists on main too, so it is not an Edge orphan; `delete
+--main` refuses it. `rename` of the 7 changed exactly 21 entry names (7 views
+x 3 files), content identical; `delete` removed 66 entries (22 views),
+nothing else changed. Input hashes unchanged. 12 synthetic tests pass.
+
+### Open Questions / Notes
+
+- Safest route is by hand in the Edge Designer from the list (gateway backup
+  and a fresh export first). Per the dispatch brief: there is no scripting
+  API for renaming or deleting views, and an Overwrite import replaces the
+  whole project, losing changes made on Edge since the export. Not
+  independently re-verified against Inductive Automation docs in this build.
+- Known 8.3.8 bug (Doug): a folder created where a deleted view used to be
+  swallowed its contents; never create folders at deleted paths.
+- Python 3.13's zipfile writes Unix permission bits (0o600) in each entry's
+  external attributes where the Designer export has 0, and does not set the
+  export's UTF-8-name and data-descriptor flag bits (names are plain ASCII);
+  contents, names and dates are identical. Whether a gateway import of a script zip behaves the
+  same is untested.
+
+---
+
+## TASK_018 — Report unused Perspective views on the main Ignition development gateway
+
+**Status:** Built 2026-11-29 as the `unused` subcommand of
+`ignition_view_orphans.py` (TASK_017's tool, reusing its reference
+detection), documented in `ignition_view_orphans - help.md`, tested in
+`test_ignition_view_orphans.py`, with the skill
+`.claude/skills/ignition-unused-views-main/SKILL.md` ("Ignition Unused View
+Identification (Main Gateway)"). Awaiting Doug's review.
+
+### Purpose
+
+Main is the live development gateway. Doug wants to see which views nothing
+uses, so he can decide by hand what to clean up. A view that looks unused
+may just not be planned in yet, so the tool is report-only: it never renames
+or deletes anything and never changes the export zip. Views Doug later
+deletes on main are removed from Edge with TASK_017 after the next sync.
+
+### Inputs
+
+One fresh main project export zip (Ignition 8.3). Same zip structure as
+TASK_017.
+
+### Process
+
+1. References are collected exactly as in TASK_017 (`collect`): embedded
+   `ia.display.view` `props.path`, event `config.viewPath`, `params.*` and
+   `props.params.*` strings, quoted view paths in
+   `openPopup`/`openDock`/`toggleDock`/`navigate` script calls, page-config
+   and session-props `viewPath`, and the exact-string safety net. A
+   self-reference is dropped, so a view that only embeds itself is unused.
+2. Dynamic bindings are split in two. A bound `props.path` that is a
+   property binding to `view.params.<X>` (the Pan Zoom View pattern) is
+   resolved through the values passed in, which step 1 already counts (the
+   view's own `params.<X>` default, the parents' `props.params.<X>`
+   strings, page-config `viewParams`). A parent that binds
+   `props.params.<X>` of such a view instead of passing a literal is added
+   as a dynamic binding (repeated while that binding is itself
+   `view.params`-fed). Every other binding is unresolved.
+3. Fixed point: every view starts doomed; page-config and session-props are
+   never doomed. A doomed view referenced by a kept source, or plausibly
+   reachable by a kept unresolved binding (the binding names the full path
+   or the view's own name, or holds a literal of 3+ characters with a `/`
+   that the path starts with), is kept; repeat until stable.
+4. Verdicts: doomed with no reference at all → UNUSED; doomed but
+   referenced (only by doomed views) → UNUSED-CHAIN; kept and referenced by
+   a kept view or session-props → IN-USE; kept, a page-config page or dock
+   `viewPath`, and no kept view uses it → PAGE-ENTRY; kept only through an
+   unresolved binding → DYNAMIC-REVIEW (treated as used). A page view that
+   another kept view also embeds is IN-USE (`page_mapped` = yes).
+5. Output: CSV `view path, already_zz_delete, referenced_by, page_mapped,
+   verdict`, IN-USE rows left out, sorted UNUSED, UNUSED-CHAIN,
+   DYNAMIC-REVIEW, PAGE-ENTRY, then path. Printout: counts, the four lists,
+   both kinds of dynamic binding, a warning if an unresolved binding names
+   no view or folder, broken references (kept and unused sources
+   separately), the input SHA-256 check. `--out` must be new and not the
+   input.
+
+### Outputs
+
+The CSV and the printout. Nothing else is written.
+
+### First run (2026-11-29, a real job's main export, scratchpad only)
+
+149 views: 27 UNUSED (1 already `zz delete`), 3 UNUSED-CHAIN (each used
+only by one or both of two unused `-Small` overview views), 0
+DYNAMIC-REVIEW, 23 PAGE-ENTRY (pages and the two docks), 96 IN-USE. The 9
+dynamic bindings are all the Pan Zoom View pattern, fed by `view.params`
+and resolved. No broken references. A raw text search of the whole export
+for each UNUSED/UNUSED-CHAIN view's name found only component names and
+longer view names, no missed reference. The valve control view the brief
+named is IN-USE (embedded in two views). Input SHA-256 unchanged. 16 tests
+pass (12 existing, 4 new).
+
+### Open Questions / Notes
+
+- Navigation by page URL (`navigate(page=...)`) is not a view reference;
+  every page-config view is an entry point anyway.
+- A binding that names no view and no folder could build any path. None
+  exist in the first export; if one appears the printout warns that UNUSED
+  is not proof.
+- Vision windows are not examined (Perspective views only).
+
+---
+
+*Last updated: November 29, 2026 — added TASK_018 (report-only list of
+unused Perspective views on the main Ignition development gateway; the
+`unused` subcommand of the TASK_017 tool). Prior update, November 29, 2026
+— added TASK_017 (find and clean up
+orphaned Perspective views on an Ignition Edge gateway). Prior update,
+November 24, 2026 — added TASK_016 (Script Console script
 that lists, and in DELETE mode deletes, null-value memory tags in one tag
 folder). Prior update, November 16, 2026 — added TASK_015 (scheduled daily CSV
 export of tag history from an Ignition Edge gateway: method, design

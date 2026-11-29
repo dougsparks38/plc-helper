@@ -3,6 +3,24 @@
 
 ---
 
+### 2026-11-29 — no job number — TASK_018 built: report unused Perspective views on the main Ignition gateway
+- **Work done:** Added a report-only `unused` subcommand to `ignition_view_orphans.py` (one main export in, CSV out; verdicts UNUSED, UNUSED-CHAIN, DYNAMIC-REVIEW, PAGE-ENTRY, IN-USE), reusing TASK_017's reference detection. Updated the quick-help file, added 4 synthetic tests (16 total, all pass), added the skill `.claude/skills/ignition-unused-views-main/SKILL.md` ("Ignition Unused View Identification (Main Gateway)") with cross-references to and from the Edge skill, and added TASK_018 to `PLCHelper_Tasks.md`. Real run on a job's main export (scratchpad only): 149 views, 27 UNUSED, 3 UNUSED-CHAIN, 0 DYNAMIC-REVIEW, 23 PAGE-ENTRY, 96 IN-USE, no broken references; input hash unchanged. Built; awaiting Doug's review.
+- **What failed / what fixed it:** one new test first failed because its fixture omitted a view it embedded; the tool correctly reported it as a broken reference. Fixture fixed. One early run of the existing test file reported a transient error that did not repeat (likely OneDrive holding the temp test folder).
+- **Decisions:** Agent's: PAGE-ENTRY rows are listed in the CSV (IN-USE rows are not); a page view also embedded by a used view is IN-USE; `view.params`-fed path bindings are resolved through the values passed in, a parent binding that param is treated as unresolved; an unresolved binding reaches a view if it names it or holds a path prefix of it; DYNAMIC-REVIEW counts as used.
+- **Learned:** every dynamic view-path binding on the first main export is the Pan Zoom View pattern, so none are unresolved.
+- **Open / follow-up:** Doug reviews the list and decides changes on main by hand in Designer; views he deletes on main are removed from Edge with TASK_017 after the next sync.
+- **Billing note:** not job-specific; tool work.
+- **Source:** PLCHelper dispatch from the Assistant session, 2026-11-29.
+
+### 2026-11-29 — no job number — TASK_017 built: find and clean up orphaned Perspective views on an Ignition Edge gateway
+- **Work done:** Built `ignition_view_orphans.py` (stdlib Python 3; `propose`, `check`, `rename`, `delete`), its quick-help file, `test_ignition_view_orphans.py` (12 synthetic tests, all pass) and the skill `.claude/skills/ignition-screen-orphans/SKILL.md` ("Ignition Screen Orphan Identification and Deletion"). Added TASK_017 to `PLCHelper_Tasks.md` (catalog row and write-up). Tested on a real job's Edge and main exports in the scratchpad: 170 / 149 views, 21 Edge-only (14 already `zz delete`, 7 not), all 21 PROPOSE, matching the numbers established beforehand; rename and delete output zips differ from the input only by the intended folders; input hashes unchanged. Built; awaiting Doug's review.
+- **What failed / what fixed it:** first `rename` run also prefixed views inside an already-`zz delete` folder; fixed to skip any view with a `zz delete` segment. The expected broken reference (a missing view embedded 4 times) was at first not printed because its source is itself a `zz delete` view; broken references are now printed separately for kept and proposed sources.
+- **Decisions:** Agent's: `check`/`rename` treat views already marked `zz delete` as not kept; DYNAMIC-REVIEW counts as kept in the fixed point; `rename` checks everything first and writes nothing on any refusal; an existing rename target is refused even with `--force`; `zz delete` matched without regard to case.
+- **Learned:** one `zz delete` view exists on main as well as Edge, so it is not an Edge orphan; `delete --main` refuses it until it is removed on main.
+- **Open / follow-up:** Doug reviews the list and does the renames/deletes in the Edge Designer; the main-side `zz delete` view is Doug's call.
+- **Billing note:** not job-specific; tool work.
+- **Source:** PLCHelper dispatch from the Assistant session, 2026-11-29.
+
 ### 2026-11-24 — no job number — TASK_016 built: delete null-value memory tags from one Ignition folder
 - **Work done:** Built `delete_null_memory_tags.py`, an Ignition 8.3 Designer Script Console script (Jython 2.7). It walks one named tag folder and its sub-folders and lists every atomic memory tag whose value is null; `MODE = "DELETE"` deletes exactly that list and prints each failure. Default `DRY_RUN`. Added TASK_016 to `PLCHelper_Tasks.md` (catalog row and write-up). Logic checked outside Ignition with a mock `system` object (selection, skips, refusals, delete-result handling). Built; awaiting Doug's first dry run.
 - **What failed / what fixed it:** nothing.
