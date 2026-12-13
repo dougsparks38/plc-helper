@@ -530,8 +530,9 @@ Friday's original reference did not.
    importable via Ignition Designer's **UDT Definitions** tab, with one
    member per AOI parameter. For the actual Designer import steps — and
    why right-click → *Import Tags* can show up greyed out — see
-   `CLAUDE.md`'s "Importing generated UDT definitions into Ignition
-   Designer" section. Short version: use the Tag Browser's **More
+   the `ignition-designer-import` skill's "Importing generated UDT
+   definitions" rules (full text:
+   `references/udt-import-replace-and-overrides.md`). Short version: use the Tag Browser's **More
    Options (hamburger)** menu → Import, not the right-click menu.
 2. A console report: parameter count, the conventions derived from the
    reference (so they can be eyeballed before import), which members the
@@ -622,8 +623,9 @@ Ignition UDT declares **64 members** (`Interlock_00`–`_31`,
 parameters this run emitted — **zero name overlap**. This is not a
 Collision Policy or `--folder-mode` problem; a `UdtInstance` simply
 cannot hold a member its definition doesn't declare. Full diagnosis,
-sources, and fix steps are in `CLAUDE.md`'s "Importing tag instances —
-`does not have item 'X' for overrides...`" section — not duplicated here
+sources, and fix steps are in the `ignition-designer-import` skill,
+"Importing tag instances" (full text:
+`references/udt-import-replace-and-overrides.md`) — not duplicated here
 (Lesson 9). **This is now believed to be a structural limitation of
 every AOI whose real Ignition UDT was hand-built with more/differently
 named members than its L5X parameter list** (bitfield-expanded UDTs

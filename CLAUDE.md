@@ -433,7 +433,8 @@ definitions, replacing a UDT definition that already has instances, and
 the tag-instance "does not have item 'X' for overrides" error all moved
 to the `ignition-designer-import` skill (2026-09-11, `/doctor` context
 cleanup) — loaded on demand instead of every session. See that skill for
-all four topics; not duplicated here (Lesson 9).
+these four topics plus the Ignition version in use and four Perspective
+topics (nine in all); not duplicated here (Lesson 9).
 
 ## Editing L5X files
 
