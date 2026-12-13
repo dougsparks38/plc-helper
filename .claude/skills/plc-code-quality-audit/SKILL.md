@@ -13,7 +13,7 @@ This skill defines audit checks for PLC code. When Doug asks for a PLC code audi
 
 ## How to Run an Audit
 
-Doug will provide PLC code (for example an L5X export) or describe the program to audit. Run every check in this skill against it and report all findings. For each finding, state which check it came from and what specifically needs to be fixed. Number the findings as a ⬜ checklist (format in claude-workflow's `Skills/checklist.skill.md`), so Doug can answer or close them by number.
+Doug will provide PLC code (for example an L5X export) or describe the program to audit. Run every check in this skill against it and report all findings. For each finding, state which check it came from and what specifically needs to be fixed. Number the findings as a ⬜ checklist (format in claude-workflow's `.claude/skills/checklist/SKILL.md`), so Doug can answer or close them by number.
 
 If no issues are found for a check, do not mention that check in the report. Doug reads the report to find what to fix, so only findings that need attention go in it.
 
