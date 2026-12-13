@@ -312,9 +312,9 @@ ANALOG_IGNITION_TYPES = {"Float4", "Float8"}
 DIGITAL_IGNITION_TYPES = {"Boolean"}
 
 # History settings by signal type. Values are the Casne standing defaults
-# and the documented correctness rules from CLAUDE.md's "Ignition tag
-# History -- digital vs. analog configuration" section; they are not
-# re-derived here.
+# and the documented correctness rules from the ignition-designer-import
+# skill's "Tag history" rules (full text: references/tag-history.md); they
+# are not re-derived here.
 #
 # JSON key names and enum spellings below were taken from real Ignition UDT
 # definition exports rather than from the Designer UI labels, because the

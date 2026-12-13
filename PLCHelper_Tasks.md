@@ -419,10 +419,10 @@ types the alarm parameter.
 Members that match nothing get **no history keys at all** — the same as
 the script's original behavior.
 
-**Settings applied by signal type.** The values come from `CLAUDE.md`'s
-"Ignition tag History — digital vs. analog configuration" section (its
-correctness rules plus the two Casne standing defaults) and are not
-re-derived here:
+**Settings applied by signal type.** The values come from the
+`ignition-designer-import` skill's "Tag history" rules (full text:
+`references/tag-history.md`; its correctness rules plus the two Casne
+standing defaults) and are not re-derived here:
 
 | Setting | Digital | Analog |
 |---|---|---|
@@ -565,8 +565,8 @@ and repeating it every time is unwanted noise, not a helpful safeguard.
   conventions. Members outside the rule still get no history keys at all.
   **Related but distinct (verified 2026-09-04):** what the History
   settings themselves should *be*, once a member has already been chosen
-  for historization, is documented — see `CLAUDE.md`'s "Ignition tag
-  History — digital vs. analog configuration" section. That covers
+  for historization, is documented — see the `ignition-designer-import`
+  skill's "Tag history" rules (full text: `references/tag-history.md`). That covers
   Deadband Style/Mode/value correctness by signal type (digital vs.
   analog) only — the two concerns stay separate: CLAUDE.md says what the
   settings should be, the Historization rule above says which members
