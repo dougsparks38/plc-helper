@@ -1,13 +1,14 @@
 ---
 name: ignition-unused-views-main
-description: Ignition Unused View Identification (Main Gateway) — report, from one fresh main project export, which Perspective views on the MAIN Ignition 8.3 development gateway no other view, page, dock, popup or script uses, using ignition_view_orphans.py unused (TASK_018). Report only; nothing on main is changed. Load when Doug asks which screens/views on the main (development) project are unused, unreferenced, dead or safe to clean up. For leftovers on an Edge gateway after a main-to-Edge import, use ignition-screen-orphans instead.
+description: Report which Perspective views on the MAIN Ignition 8.3 development gateway nothing uses - no other view, page, dock, popup or script - from one fresh main project export, using ignition_view_orphans.py unused (TASK_018). Report only: nothing on main is changed. Use this skill whenever Doug asks which screens or views on the main (development) project are unused, unreferenced, dead, orphaned on main or safe to clean up, or asks to run ignition_view_orphans.py unused, even if he does not name the skill. For leftovers on an Edge gateway after a main-to-Edge import, use ignition-screen-orphans instead.
 ---
 
 # Ignition Unused View Identification (Main Gateway)
 
 Tool: `ignition_view_orphans.py unused` in the PLCHelper folder. Quick help:
 `ignition_view_orphans - help.md` ("unused" section). Full write-up:
-`PLCHelper_Tasks.md`, TASK_018.
+`PLCHelper_Tasks.md`, TASK_018. Change history: `CHANGELOG.md` in this
+skill's folder.
 
 **Not the Edge skill.** "Ignition Screen Orphan Identification and Deletion"
 (`ignition-screen-orphans`) compares an Edge export with a main export and
@@ -29,23 +30,23 @@ cleans up Edge. This skill looks at main alone and only reports.
 ## Steps
 
 1. **Get a fresh main project export from Doug** (Designer File > Export,
-   or the gateway's project export). Never ask him to mark or rename views
+   or the gateway's project export). Do not ask him to mark or rename views
    first; the tool works from the export as it is.
 2. **Run** (Python with `-I`; the CSV goes in Doug's working folder,
-   `BlueSky\AOI_Upgrades\working`, as a new file, never over the export):
+   `BlueSky\working`, as a new file, never over the export):
    `python -I ignition_view_orphans.py unused --export "<main.zip>" --out "<working folder>\<name>_unused_views_<date>.csv"`
    If any extraction is ever needed, use a new empty scratchpad folder,
-   never in place.
+   not in place.
 3. **Summarize the verdict counts** from the printout: views, UNUSED,
    UNUSED-CHAIN, DYNAMIC-REVIEW, PAGE-ENTRY, IN-USE (and how many are
    already `zz delete`).
-   - `UNUSED` — nothing references it (a view that only embeds itself
+   - `UNUSED` - nothing references it (a view that only embeds itself
      counts).
-   - `UNUSED-CHAIN` — used only by unused views; would become unused if
+   - `UNUSED-CHAIN` - used only by unused views; would become unused if
      they went. The printout names the users.
-   - `DYNAMIC-REVIEW` — only a bound view path could reach it; Doug checks
+   - `DYNAMIC-REVIEW` - only a bound view path could reach it; Doug checks
      in Designer. Treated as used.
-   - `PAGE-ENTRY` — a page URL or dock in page-config and nothing else; an
+   - `PAGE-ENTRY` - a page URL or dock in page-config and nothing else; an
      entry point, never unused.
 4. **Report the extras:** dynamic bindings (those fed by `view.params`,
    such as the Pan Zoom View pattern, are resolved through the values passed
@@ -55,4 +56,4 @@ cleans up Edge. This skill looks at main alone and only reports.
 5. **Review with Doug.** Show the UNUSED and UNUSED-CHAIN lists. He decides
    what, if anything, to rename or delete on main by hand in Designer, after
    a fresh gateway backup. Do not draft a rename or delete list for him
-   unless he asks.
+   unless he asks, because the list is his decision to make view by view.
