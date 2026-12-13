@@ -32,7 +32,7 @@ once the spec is solid.
 
 | ID | Name | Status | One-line description |
 |---|---|---|---|
-| TASK_001 | Document data structures for SCADA designer | Implemented (as a Skill) | Moved out of PLCHelper into `.claude/skills/plc-aoi-reference-creation-and-update/SKILL.md` — reusable across sessions instead of a loose local file |
+| TASK_001 | Document data structures for SCADA designer | Implemented (as a Skill) | Now a PLCHelper skill at `.claude/skills/plc-aoi-reference-creation-and-update/SKILL.md` — reusable across sessions instead of a loose local file |
 | TASK_002 | Audit PLC | Spec Ready | Cross-reference IO list, PLC tag database, and PLC code to find discrepancies |
 | TASK_003 | Rung-comment scaling & TODO audit | Spec Ready | Find every `@`-marked TODO comment and every filled-in 4-20mA scaling comment, resolve each to its field-instrument tag via AOI context, cross-check against the Instrument List |
 | TASK_004 | Generate Ignition UDT definition from an AOI | Implemented | Given an AOI type name, an L5X export, and a reference UDT JSON, generate a brand-new Ignition UDT definition JSON with one member per AOI parameter — every parameter, no exclusions — with History enabled on the members matching the Historization rule |
@@ -63,7 +63,9 @@ deleted 2026-09-02 — but this was NOT a retirement, it was a move.
 The same day it was marked for deletion, its exact step-by-step
 methodology was written into `claude-workflow/Skills/plc-aoi-reference-creation-and-update.skill.md`
 word-for-word, making it a proper reusable Skill instead of a loose
-file inside one project's folder. `PLCHelper/CLAUDE.md`'s "Reference
+file inside one project's folder. Since 2026-12-13 the skill lives at
+`.claude/skills/plc-aoi-reference-creation-and-update/SKILL.md`.
+`PLCHelper/CLAUDE.md`'s "Reference
 document conventions" section is a separate, condensed summary of the
 same convention — not the authoritative copy. **The skill file is the
 authoritative version of TASK_001's methodology.** This entry exists so
