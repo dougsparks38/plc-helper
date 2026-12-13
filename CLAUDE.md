@@ -177,7 +177,7 @@ Rules 1 to 3 do not renumber or re-sort existing lists that predate them.
 
 Also required whenever you build or upgrade an AOI: the revision-note and
 test-routine rules in the "AOI build and upgrade practices" section of
-`claude-workflow\Skills\plc-aoi-reference-creation-and-update.skill.md`
+`.claude/skills/plc-aoi-reference-creation-and-update/SKILL.md`
 (brief one-line revision notes; every new or upgraded AOI ships with its own
 test routine covering all its functions). Read that section before starting.
 
@@ -648,10 +648,10 @@ Full task write-ups (purpose, inputs, process, outputs) live in
 `PLCHelper_Tasks.md`, not here — that file is the catalog of what each
 TASK_00X actually does. Building/updating the SCADA reference document
 (TASK_001) is invoked as a Skill —
-`claude-workflow/Skills/plc-aoi-reference-creation-and-update.skill.md`
+`.claude/skills/plc-aoi-reference-creation-and-update/SKILL.md`
 — not a local file in this folder; the "Reference document conventions"
 section above is a condensed summary, not the authoritative copy.
-Reviewing data arrays passed between PLCs (Doug's conventions): see `claude-workflow/Skills/plc-comms-array-review.skill.md`.
+Reviewing data arrays passed between PLCs (Doug's conventions): see `.claude/skills/plc-comms-array-review/SKILL.md`.
 
 ## Equipment abbreviation lookup table
 

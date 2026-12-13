@@ -3,6 +3,15 @@
 
 ---
 
+### 2026-12-13 — no job number — three PLC skills moved here from claude-workflow
+- **Work done:** Moved `plc-aoi-reference-creation-and-update`, `plc-code-quality-audit` and `plc-comms-array-review` from `claude-workflow/Skills/` into `.claude/skills/<name>/SKILL.md`, the folder format the Ignition skills already use. Each got a `name` + `description` YAML header; content otherwise unchanged (only edit: the AOI reference skill's first heading line, its old file name, became `# plc-aoi-reference-creation-and-update`). Copies checked with `diff` against the originals before the originals were deleted from claude-workflow. The three paths in `CLAUDE.md` now point to the new location. Finished.
+- **What failed / what fixed it:** nothing.
+- **Decisions:** Doug's: move the skills, header only, no other content change; history entries keep the old paths.
+- **Learned:** nothing.
+- **Open / follow-up:** a full skill-creator upgrade of the three skills' content is a later, separate step.
+- **Billing note:** not job-specific; tool work.
+- **Source:** PLCHelper and claude-workflow dispatch from the Assistant session, 2026-12-13.
+
 ### 2026-11-29 — no job number — TASK_018 built: report unused Perspective views on the main Ignition gateway
 - **Work done:** Added a report-only `unused` subcommand to `ignition_view_orphans.py` (one main export in, CSV out; verdicts UNUSED, UNUSED-CHAIN, DYNAMIC-REVIEW, PAGE-ENTRY, IN-USE), reusing TASK_017's reference detection. Updated the quick-help file, added 4 synthetic tests (16 total, all pass), added the skill `.claude/skills/ignition-unused-views-main/SKILL.md` ("Ignition Unused View Identification (Main Gateway)") with cross-references to and from the Edge skill, and added TASK_018 to `PLCHelper_Tasks.md`. Real run on a job's main export (scratchpad only): 149 views, 27 UNUSED, 3 UNUSED-CHAIN, 0 DYNAMIC-REVIEW, 23 PAGE-ENTRY, 96 IN-USE, no broken references; input hash unchanged. Built; awaiting Doug's review.
 - **What failed / what fixed it:** one new test first failed because its fixture omitted a view it embedded; the tool correctly reported it as a broken reference. Fixture fixed. One early run of the existing test file reported a transient error that did not repeat (likely OneDrive holding the temp test folder).
