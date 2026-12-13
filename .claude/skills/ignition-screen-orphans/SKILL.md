@@ -1,13 +1,13 @@
 ---
 name: ignition-screen-orphans
-description: Ignition Screen Orphan Identification and Deletion — find Perspective views left behind on an Ignition 8.3 Edge gateway (views deleted or renamed on the main project survive every main-to-Edge import) and clear them out with Doug, using ignition_view_orphans.py (TASK_017) — propose, review, check, rename to "zz delete", delete. Load when Doug asks about orphaned, leftover, old or "zz delete" screens/views on an Edge gateway, or about cleaning up Edge after a project import. For unused views on the main gateway, use ignition-unused-views-main instead.
+description: Find and clear out orphaned Perspective views on an Ignition 8.3 Edge gateway - views deleted or renamed on the main project survive every main-to-Edge import, so they pile up on Edge. Uses ignition_view_orphans.py (TASK_017) through the steps propose, review with Doug, check, rename to "zz delete", delete. Use this skill whenever Doug asks about orphaned, leftover, old, stale or "zz delete" screens or views on an Edge gateway, about cleaning up Edge after a project import, or about running ignition_view_orphans.py propose, check, rename or delete, even if he does not name the skill. For unused views on the main (development) gateway, use ignition-unused-views-main instead.
 ---
 
 # Ignition Screen Orphan Identification and Deletion
 
 Tool: `ignition_view_orphans.py` in the PLCHelper folder. Quick help:
 `ignition_view_orphans - help.md`. Full write-up: `PLCHelper_Tasks.md`,
-TASK_017.
+TASK_017. Change history: `CHANGELOG.md` in this skill's folder.
 
 **Not the main-gateway skill.** To find views that nothing uses on the main
 development gateway (one main export, report only), use "Ignition Unused
@@ -37,7 +37,7 @@ re-import, and only if it was built from an Edge export taken immediately
 before (nothing changed on Edge since), after the gateway backup.
 
 Known 8.3.8 bug: a folder created where a deleted view used to be swallowed
-that folder's contents. Never create a folder at a deleted view's path; the
+that folder's contents. Do not create a folder at a deleted view's path; the
 script's rename never lands on an existing path.
 
 ## Steps
@@ -53,11 +53,11 @@ reads export zips with `-I`.
    the verdict counts.
 2. **Read the CSV** (`view path, already_zz_delete, referenced_by,
    verdict`):
-   - `PROPOSE` — nothing kept uses it. A view used only by other proposed
+   - `PROPOSE` - nothing kept uses it. A view used only by other proposed
      views is also proposed (fixed point); the printout names those users.
-   - `REFERENCED-KEEP` — a kept view, page or dock uses it; leave it, or
+   - `REFERENCED-KEEP` - a kept view, page or dock uses it; leave it, or
      fix the user first.
-   - `DYNAMIC-REVIEW` — named in a bound view path; Doug checks in Designer.
+   - `DYNAMIC-REVIEW` - named in a bound view path; Doug checks in Designer.
 3. **Report the extras** the printout lists: `zz delete` views that are
    also on main (they must be deleted on main first, or the next import
    brings them back), dynamic bindings, and broken references (views pointing
@@ -68,9 +68,9 @@ reads export zips with `-I`.
    approved list.
 5. **Check** the approved list (read only):
    `python -I ignition_view_orphans.py check --edge "<edge.zip>" --list "<list.csv>" --main "<main.zip>"`
-   Must end "OK - no problems found." before going on.
+   It must end "OK - no problems found." before going on.
 6. **Rename in Designer** (preferred): each approved view not yet prefixed
-   gets `zz delete ` in front of its own name only, never a parent folder.
+   gets `zz delete ` in front of its own name only, not a parent folder.
    Let it sit while Doug confirms nothing on Edge broke. Optional script
    equivalent: `rename --edge ... --list ... --out "<new.zip>"`.
 7. **Delete in Designer** once Doug is satisfied: every view or folder
@@ -82,6 +82,9 @@ reads export zips with `-I`.
    now be 0 apart from anything Doug chose to keep.
 
 ## Refusals (by design)
+
+The script refuses these cases so a mistake cannot remove a view something
+still uses:
 
 - `rename` writes nothing if any target already exists as a view or folder
   (no `--force` override) or a listed view is still referenced by a kept
