@@ -2,8 +2,12 @@
 name: plc-comms-array-review
 description: Doug's working conventions for reviewing data passed between PLCs - DINT and REAL arrays, control bits in word 0, telling raw float bits from scaled values, vendor point-of-view lists, his instrument tag and AOI instance naming, client value files, and confirming whether exchanged mode bits are feedback or a request. Use it whenever Doug asks to review a comms or message array, compare a vendor's tag or register list, check PLC-to-PLC handshake data, decode odd giant integer values, or pull "GC tags" or other values for a client, even if he does not name this skill.
 ---
+
 # PLC Comms Array Review: working conventions
-*How Doug reviews data passed between PLCs, and what he assumes without saying it. For PLCHelper.*
+
+*How Doug reviews data passed between PLCs, and what he assumes without saying it. PLCHelper skill. Change history: `CHANGELOG.md` in this skill's folder.*
+
+Apply these conventions as given. Doug assumes them, so do not ask him to restate them or flag them as surprises.
 
 ## Data arrays between PLCs
 1. Data passed between PLCs normally goes in an array of DINTs or an array of REALs. One array holds one type, so REALs and DINTs cannot be mixed in an array.
@@ -24,7 +28,7 @@ description: Doug's working conventions for reviewing data passed between PLCs -
 
 ## Reading values for others
 12. "GC tags", and similar, means the ANALOG_hwai input of each LEVELIN3_AOI, because that is where Doug looks at the PLC. The scaled value is the AOI's Percent_scai.
-13. A file for a client is by default two fields: the tag name and the value, with no descriptions or analysis. This changes if the client's needs change. (See Standing Rule 47.)
+13. A file for a client is by default two fields: the tag name and the value, with no descriptions or analysis. This changes if the client's needs change (Standing Rule 47 in LESSONS_AND_RULES.md).
 14. An L5X saved just before it is exported, while online, carries the live values in the file.
 
 ## Wording
@@ -32,7 +36,3 @@ description: Doug's working conventions for reviewing data passed between PLCs -
 
 ## Mode bits exchanged between parties
 16. When two parties exchange a pair of mode bits (for example Auto Mode and Manual Mode), confirm with the other party whether each bit is feedback (the status of their own selector) or a request (a command from our side) before coding it. A pair that looks like feedback can be a request; coded as feedback, the mode can never be requested from our side.
-
----
-
-*Last updated: 2026-10-29 — added item 16 (confirm whether exchanged mode bits are feedback or a request). Created 2026-10-21 at Doug's direction.*
