@@ -63,7 +63,8 @@ bare signal-type word with no underscore prefix ("Hwdi", "Alarm", ...).
 The bare-word form was added 2026-09-08 after Doug found ALARM_AOI's real
 PLC parameters use it instead of the suffixed convention. This is a
 supplied rule, not a guess -- see PLCHelper_Tasks.md TASK_004
-"Historization rule" and CLAUDE.md's "Ignition tag History" section.
+"Historization rule" and the ignition-designer-import skill's "Tag history"
+rules (full text: references/tag-history.md).
 Members that do not match get no history keys at all, exactly as before.
 
 The reference UDT is read to learn CONVENTIONS ONLY (OPC Server value,

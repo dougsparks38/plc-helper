@@ -568,7 +568,7 @@ and repeating it every time is unwanted noise, not a helpful safeguard.
   for historization, is documented — see the `ignition-designer-import`
   skill's "Tag history" rules (full text: `references/tag-history.md`). That covers
   Deadband Style/Mode/value correctness by signal type (digital vs.
-  analog) only — the two concerns stay separate: CLAUDE.md says what the
+  analog) only — the two concerns stay separate: the `ignition-designer-import` skill says what the
   settings should be, the Historization rule above says which members
   receive them. Neither narrows the Hard scope boundary, which governs
   *correcting an existing* UDT, not generating a new one.
