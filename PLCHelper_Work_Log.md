@@ -5,6 +5,7 @@
 
 ### 2026-12-13 — no job number — three PLC skills moved here from claude-workflow
 - **Work done:** Moved `plc-aoi-reference-creation-and-update`, `plc-code-quality-audit` and `plc-comms-array-review` from `claude-workflow/Skills/` into `.claude/skills/<name>/SKILL.md`, the folder format the Ignition skills already use. Each got a `name` + `description` YAML header; content otherwise unchanged (only edit: the AOI reference skill's first heading line, its old file name, became `# plc-aoi-reference-creation-and-update`). Copies checked with `diff` against the originals before the originals were deleted from claude-workflow. The three paths in `CLAUDE.md` now point to the new location. Finished.
+  - Later the same day: corrected the stale "not a local file in this folder" wording in `CLAUDE.md`'s Tasks section after the move; it now says the skill file is the authoritative copy and the section above is a condensed summary. Finished.
 - **What failed / what fixed it:** nothing.
 - **Decisions:** Doug's: move the skills, header only, no other content change; history entries keep the old paths.
 - **Learned:** nothing.

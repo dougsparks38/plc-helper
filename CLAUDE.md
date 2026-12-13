@@ -649,8 +649,8 @@ Full task write-ups (purpose, inputs, process, outputs) live in
 TASK_00X actually does. Building/updating the SCADA reference document
 (TASK_001) is invoked as a Skill —
 `.claude/skills/plc-aoi-reference-creation-and-update/SKILL.md`
-— not a local file in this folder; the "Reference document conventions"
-section above is a condensed summary, not the authoritative copy.
+— it is the authoritative copy; the "Reference document conventions"
+section above is a condensed summary.
 Reviewing data arrays passed between PLCs (Doug's conventions): see `.claude/skills/plc-comms-array-review/SKILL.md`.
 
 ## Equipment abbreviation lookup table
