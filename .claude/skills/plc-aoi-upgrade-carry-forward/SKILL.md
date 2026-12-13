@@ -78,9 +78,85 @@ compared and their export times. Do not explain what an AOI is.
   telling Doug: report it so he can decide.
 - Flag naming drift between programs as an error; just list it.
 
+## Replacing the AOI definitions in the older program (Part 1b, done by hand by Doug)
+
+Proven on 2026-12-13: CONSPD4_AOI, FLOWVLV_AOI, MODVLV_AOI and VARSPD2_AOI
+were replaced in O2 this way and all imported with no errors. Doug does the
+import in Studio 5000; this skill tells him which method fits each AOI and
+what to check afterward.
+
+1. **Compare the Required parameters before saying "replace in place".**
+   For old and new definitions, check that the Required parameters have the
+   same names, the same order, and the same data type and direction
+   (usage). Only Required parameters appear in a ladder call, in definition
+   order. Non-Required parameters (for example `TestCall`,
+   `FAIL_ACT_tmr_preset`, `FAIL_DEACT_tmr_preset`, or `Global_Alm_Reset` when
+   it is optional) never appear in the rung, so adding them leaves every
+   existing call unchanged. If the Required parameters match, Doug imports
+   the new definition over the old one of the same name (import only) and no
+   rung needs editing.
+2. **If the Required parameters change** (added, removed or reordered),
+   every call changes. Offer one of these instead:
+   - import the new definition under a temporary name ending in `_NEW`, then
+     swap the calls one at a time; or
+   - per-rung L5X imports that carry the updated rung. An imported rung
+     lands after the selected rung ("select rung N, the new rung becomes
+     N+1"); Doug deletes the old rung by hand.
+   Do not offer per-rung imports when the rung text would be identical:
+   they add work and change nothing.
+3. **After the import, ask Doug to check the new members on existing
+   instance tags.** New members should take their parameter defaults (for
+   example both preset members should read 3, not 0; a 0 preset would trip
+   the fail alarms at once). Word it as a check, not a certainty, because
+   whether an existing instance picks up the default is not guaranteed.
+4. **Never trust Revision alone.** CONSPD4_AOI and VARSPD2_AOI had the same
+   revision in both programs but different content. Part 1 compares content
+   for exactly this reason; use its result, not the revision number.
+5. **Say what to retest.** Read the source AOI's `RevisionNote` and
+   `AdditionalHelpText` and tell Doug in a line or two what the changed
+   logic does, so he knows what to retest. Optional test inputs such as
+   `TestCall` default to 0, which is normal operation.
+6. **Record each finished AOI** by marking its planner sub-item done only
+   when Doug says it worked. His verification is fact; never re-verify it or
+   ask him to confirm again.
+
+## Moving an old UDT-based device onto an AOI (UDT-to-AOI move)
+
+Some devices in the older program still run on a plain UDT plus a
+hand-written routine, where the newer program uses an AOI. These are Doug's
+steps, in his order. Every step here is read-only, done from the two L5X
+exports.
+
+1. **Find everything that uses the old UDT.** Search the target export for
+   the old UDT name (example: `MODVLV`). List every tag of that data type
+   (every `Tag` element whose `DataType` equals the UDT name, controller
+   scope and every program scope), and every other UDT that contains it as
+   a member, since tags of those types use it too. In O2 only one tag used
+   MODVLV: `O2_MV110`.
+2. **Compare the device's routine with the AOI, rung by rung.** Find the
+   routine that runs the device (example: `A2_O2_Flow_MV110`) and compare
+   each rung with the AOI from the newer program, using the AOI's
+   parameters, help text and logic, to see how much of the routine the AOI
+   replaces. Produce a table with columns: routine rung(s) / what they do /
+   covered by the AOI (yes, partly, no). Then list the behavior differences
+   Doug must decide before anything is swapped. Say plainly if the
+   comparison used only parameters and help text rather than a rung-by-rung
+   read of the AOI logic.
+
+   Worked example (O2_MV110 onto MODVLV_AOI / MODVLV_PIDE_AOI, 2026-12-13):
+   `references\worked-example-o2-mv110.md`. Read it before doing the next
+   device; it shows the table shape and the kind of differences to look for.
+
+**More steps to come:** Doug will add the remaining steps (the swap itself,
+tags, Ignition) later. Do not guess at them.
+
 ## Later parts (not built yet)
-Doug will add these one at a time; do not guess at them:
+Doug will add these one at a time, matching the planner; do not guess at
+them:
+- A swap sheet for the changes in the older program.
 - Carrying the AOI wrapper routines (valve, motor, etc.) forward.
 - Updating the matching Ignition Perspective objects.
 - Delivering small L5X import chunks, routine-only, so Doug retests only
   what he imports.
+- Finishing the UDT-to-AOI move (section above): steps 1 and 2 are
+  written; the rest is still being built.

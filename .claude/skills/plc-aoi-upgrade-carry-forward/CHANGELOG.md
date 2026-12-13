@@ -1,5 +1,12 @@
 # plc-aoi-upgrade-carry-forward: change history
 
+## 2026-12-13 (later the same day): replacement method, UDT-to-AOI move, later parts
+
+- A. New section "Replacing the AOI definitions in the older program (Part 1b, done by hand by Doug)": the in-place import method proven on CONSPD4_AOI, FLOWVLV_AOI, MODVLV_AOI and VARSPD2_AOI (compare Required parameters first; `_NEW` or per-rung imports when they change; check new members took their defaults; never trust Revision alone; say what to retest; mark planner sub-items done only on Doug's word).
+- B. New section "Moving an old UDT-based device onto an AOI (UDT-to-AOI move)": Doug's steps 1 and 2 (find every tag and UDT using the old UDT; rung-by-rung comparison table plus behavior differences), with a "more steps to come" line. Worked example moved to new file `references/worked-example-o2-mv110.md` (O2_MV110 vs MODVLV_AOI / MODVLV_PIDE_AOI).
+- C. "Later parts" updated to match the planner: swap sheet, wrapper routines, Ignition Perspective objects, small L5X import chunks, and the rest of the UDT-to-AOI move.
+- Name and description unchanged. Script unchanged.
+
 ## 2026-12-13: created, Part 1 (read-only AOI comparison)
 
 - Skill created from the draft Doug approved; name and description kept exactly.
