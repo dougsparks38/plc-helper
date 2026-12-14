@@ -1,6 +1,6 @@
 ---
 name: plc-aoi-upgrade-carry-forward
-description: Brings add-on instruction (AOI) upgrades from a newer, improved PLC program forward into an older program of Doug's, starting with an AOI comparison table. Use this whenever Doug says to bring the BOP upgrades into O2, upgrade an old PLC program with the new add-on instructions, carry improvements from one program to another, compare the AOIs in two L5X exports, or asks which add-on instructions in an older program are out of date, even if he never says "carry forward". Part 1 (read-only) inventories every AOI in both L5X files and produces one comparison table plus a list of AOIs that need upgrading. Later parts (routine wrappers, Ignition objects) are added as they are built.
+description: Brings add-on instruction (AOI) upgrades from a newer, improved PLC program forward into an older program of Doug's, starting with an AOI comparison table. Use this whenever Doug says to bring the BOP upgrades into O2, upgrade an old PLC program with the new add-on instructions, carry improvements from one program to another, compare the AOIs in two L5X exports, or asks which add-on instructions in an older program are out of date, even if he never says "carry forward". Part 1 (read-only) inventories every AOI in both L5X files and produces one comparison table plus a list of AOIs that need upgrading. Part 2 compares the wrapper routines that call one AOI, one AOI at a time, so Doug decides per routine what to copy, keep or drop; use it whenever he asks to compare, line up or carry forward the routines that use an AOI. Later parts (Ignition objects) are added as they are built.
 ---
 
 # PLC AOI Upgrade Carry-Forward
@@ -124,8 +124,8 @@ what to check afterward.
 
 Some devices in the older program still run on a plain UDT plus a
 hand-written routine, where the newer program uses an AOI. These are Doug's
-steps, in his order. Every step here is read-only, done from the two L5X
-exports.
+steps, in his order. Parts 1 and 2 are read-only, done from the two L5X
+exports. Part 1b and the UDT-to-AOI section describe edits Doug makes by hand.
 
 1. **Find everything that uses the old UDT.** Search the target export for
    the old UDT name (example: `MODVLV`). List every tag of that data type
@@ -181,11 +181,60 @@ exports.
    unused as a report; never delete them. Doug deletes the old UDT tag and
    the unused tags, then renames the `_NEW` tags to the final names.
 
+## Comparing the wrapper routines for one AOI (Part 2)
+
+The AOI definition is only half the upgrade: each routine that calls it was
+written around the old behavior, and the routines differ by equipment, so
+Doug has to choose per routine. Work one AOI at a time, read-only, from the
+L5X exports.
+
+1. **Find every routine that calls the AOI.** Search the L5X rung text for
+   the AOI name followed by `(`. Name each routine and its program (the
+   nearest preceding Program and Routine tags). Give Doug the list, sorted
+   alphanumerically, in a code box.
+2. **Compare the newer-program routine with the older-program one that does
+   the same job**, rung by rung. Worked example: BOP `Flare_FLR` against O2
+   `A_Air_Compressor_AC001`; both use CONSPD4_AOI only to switch something on
+   and off. Report the differences as ONE continuous numbered list in groups:
+   in the newer program only, in the older program only, same in both, things
+   to check. Name where something is by rung number, never line number.
+3. **Doug decides each difference: copy it, keep it unique, or drop it.**
+   Never decide for him and never assume a difference should be copied. How
+   it went in the example:
+   - BOP-only items stayed in BOP: the state-driven run request built from
+     system state, the Anyfault and Healthy tags, the placeholder interlock
+     with AFI(), the NE(x,x) placeholder reference rung.
+   - Older-program items stayed in O2: the preheat timer rung, the extra
+     interlocks, the continuous run request, the equipment-specific rung
+     comments.
+4. **Compare each remaining routine against the one just finished**, not
+   against the newer program again (dryer against compressor, then oxygen
+   generator against dryer). Earlier decisions carry over, so only real new
+   differences are raised.
+5. **Flag real gaps, not style.** Two examples from this job:
+   - An interlock whose bit never feeds INTRLK_scdi although the rung comment
+     says it drops the run request (the compressor's preheat-timer interlock,
+     Interlocks.2, was lit but not in the INTRLK_scdi chain).
+   - An auto-mode rung that only reads AUTO_PB_scdo into a NOP while a sibling
+     routine latches it on: check what actually writes that bit. Doug chose
+     the read-only NOP form for all three routines (AUTO_PB_scdo and
+     MAN_PB_scdo contacts into NOP, no comment), matching BOP, and deleted the
+     old "Auto mode is hard-coded" comment.
+6. **Doug makes every edit in Studio 5000.** Give each edit as rung text in a
+   code box and say which rung to replace, delete or clear the comment on.
+   Delete leftover test-bit contacts (testbits.n) that were only there for
+   earlier AOI tests when Doug says so. Check the result from a fresh export
+   (file in the project working folder; check its timestamp first) and do not
+   ask Doug to re-verify.
+7. **Record the AOI as finished** (planner sub-item and work log) only when
+   Doug says every routine that uses it is done.
+
 ## Later parts (not built yet)
 Doug will add these one at a time, matching the planner; do not guess at
 them:
-- A swap sheet for the changes in the older program.
-- Carrying the AOI wrapper routines (valve, motor, etc.) forward.
+- Part 2 (wrapper routine comparison, one AOI at a time) is written and was
+  done first for CONSPD4_AOI. Still to do, one at a time with the same steps:
+  FLOWVLV_AOI, MODVLV_AOI, MODVLV_PIDE_AOI, VARSPD2_AOI.
 - Updating the matching Ignition Perspective objects.
 - Delivering small L5X import chunks, routine-only, so Doug retests only
   what he imports.
