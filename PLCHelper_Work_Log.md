@@ -3,6 +3,17 @@
 
 ---
 
+### 2026-12-14 — no job number — plc-aoi-upgrade-carry-forward: UDT-to-AOI steps 3 to 6 and Part 2 added
+- **Work done:** two documentation updates to `.claude/skills/plc-aoi-upgrade-carry-forward/` (`SKILL.md` and `CHANGELOG.md` only; script and exports untouched), each dispatched, committed and pushed.
+  - Commit `f7d54fb`: replaced the "more steps to come" paragraph of the UDT-to-AOI section with steps 3 to 6: swap one rung, never a replacement routine; rung import files use `Use="Context"` for the AOI definition (a `Use="Reference"` file fails with Error 12740-0 when the program lacks the AOI), controller-scope tags, `PID_Auto` = 1; MODVLV_AOI with MODVLV_PIDE_AOI wiring; clean-up is report-only. "Later parts" updated.
+  - Commit `0d59481`: new section "Comparing the wrapper routines for one AOI (Part 2)", seven steps: list every routine that calls the AOI, compare one newer-program routine with one older-program routine rung by rung (read-only, one numbered list in groups), Doug decides each difference, compare the remaining routines against the one just finished, flag real gaps, Doug makes every edit and Claude checks a fresh export, record the AOI done only on Doug's word. The section intro sentence "Every step here is read-only" corrected to "Parts 1 and 2 are read-only...". "Later parts" updated (swap-sheet bullet folded into Part 2); description updated. Worked first on CONSPD4_AOI, FLOWVLV_AOI and the start of VARSPD2_AOI for Blue Sky O2 (detail in the Blue Sky work log).
+- **What failed / what fixed it:** nothing failed.
+- **Decisions:** Doug's: add the steps we just completed to the skill as a new part; the other AOIs follow one at a time.
+- **Learned:** nothing new beyond the skill text itself.
+- **Open / follow-up:** MODVLV_AOI full routine comparison (optional), VARSPD2_AOI remaining routines, VARSPD_PIDE_AOI; Ignition part still to come. `PLCHelper_Lessons.md`: not decided (Rule 48 question asked at save-everything).
+- **Billing note:** not job-specific (tool work).
+- **Source:** Assistant session 2026-12-14, dispatched subagent reports.
+
 ### 2026-12-13 — no job number — three PLC skills moved here from claude-workflow
 - **Work done:** Moved `plc-aoi-reference-creation-and-update`, `plc-code-quality-audit` and `plc-comms-array-review` from `claude-workflow/Skills/` into `.claude/skills/<name>/SKILL.md`, the folder format the Ignition skills already use. Each got a `name` + `description` YAML header; content otherwise unchanged (only edit: the AOI reference skill's first heading line, its old file name, became `# plc-aoi-reference-creation-and-update`). Copies checked with `diff` against the originals before the originals were deleted from claude-workflow. The three paths in `CLAUDE.md` now point to the new location. Finished.
   - Later the same day: corrected the stale "not a local file in this folder" wording in `CLAUDE.md`'s Tasks section after the move; it now says the skill file is the authoritative copy and the section above is a condensed summary. Finished.
