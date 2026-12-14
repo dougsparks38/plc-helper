@@ -1,5 +1,11 @@
 # plc-aoi-upgrade-carry-forward: change history
 
+## 2026-12-14: UDT-to-AOI move steps 3 to 6, from the real O2_MV110 swap
+
+- A. "More steps to come" line in the UDT-to-AOI move section replaced with steps 3 to 6, written from Doug's real O2_MV110 swap (MODVLV UDT onto MODVLV_AOI and MODVLV_PIDE_AOI): 3, swap with one new `_NEW` rung, re-export after each step, delete rungs bottom to top, never a replacement routine; 4, rung import files mark an AOI the target lacks `Use="Context"` (`Reference` fails with Error 12740-0), new instance tags at controller scope, `PID_Auto` set to 1; 5, MODVLV_PIDE_AOI wiring (call it first, PIDE_Name = the FBD's PID_ENHANCED tag, remove old rungs that write what the AOIs write, AUTO_STATUS rungs stay re-mapped); 6, clean-up (list unused tags as a report, Doug deletes and renames).
+- B. "Later parts" bullet updated: steps 1 to 6 written, Ignition part still to come.
+- Name and description unchanged. Script and worked example unchanged.
+
 ## 2026-12-13 (later the same day): replacement method, UDT-to-AOI move, later parts
 
 - A. New section "Replacing the AOI definitions in the older program (Part 1b, done by hand by Doug)": the in-place import method proven on CONSPD4_AOI, FLOWVLV_AOI, MODVLV_AOI and VARSPD2_AOI (compare Required parameters first; `_NEW` or per-rung imports when they change; check new members took their defaults; never trust Revision alone; say what to retest; mark planner sub-items done only on Doug's word).

@@ -147,8 +147,39 @@ exports.
    `references\worked-example-o2-mv110.md`. Read it before doing the next
    device; it shows the table shape and the kind of differences to look for.
 
-**More steps to come:** Doug will add the remaining steps (the swap itself,
-tags, Ignition) later. Do not guess at them.
+3. **Swap with one new rung, never a replacement routine.** (Proven on
+   O2_MV110, 2026-12-14.) Add one rung that calls the AOI, under a temporary
+   instance name ending in `_NEW`, beside the old logic. Wire the Required
+   parameters from the old routine's tags; the branches that set the AOI's
+   inputs (for example AutoCall and Position_SP) go in the same rung. The
+   AOI's command output goes to a new tag, never straight to the output
+   card, so the old output rung stays the only writer until Doug re-maps it.
+   Then, one step at a time with a re-export after each: re-map the old
+   rungs that read the old UDT members, remove the rungs the AOI replaces,
+   re-map the output rung. Delete rungs bottom to top so the rung numbers in
+   the plan stay valid. Doug does each edit in Studio 5000 and re-exports;
+   check each export and say what is next. Never build a whole new copy of
+   the routine: it duplicates what the AOI already does.
+4. **Rung import files.** An AOI definition the target program does not have
+   must be marked `Use="Context"` in the import file. `Use="Reference"`
+   means "already in the project" and fails with Error 12740-0 ("Data type
+   could not be found"). An AOI the target already has stays `Reference`
+   (Use Existing in the dialog). Create new instance tags at controller
+   scope, like the device's other tags, and set any value the AOI needs that
+   differs from its default (MODVLV_PIDE_AOI's `PID_Auto` defaults to 0 and
+   must be 1). Doug may build the rung by hand instead: then give him the
+   call text and the tag to create.
+5. **MODVLV_AOI with MODVLV_PIDE_AOI.** Call the PIDE AOI before the valve
+   AOI. Its PIDE_Name must be the PID_ENHANCED tag the function block
+   diagram runs; after a rename there can be two PID_ENHANCED tags. While
+   old rungs remain, any that write what the AOI writes (CV limits,
+   ProgProgReq, ProgAutoReq, ProgManualReq, CVProg, Position_SP) run later
+   and win every scan: remove them. The AOIs do not write the AUTO_STATUS
+   tag, so those rungs stay, re-mapped.
+6. **Clean-up.** When the routine no longer uses the old UDT, search the
+   whole export for the old tag and each member, and list every tag now
+   unused as a report; never delete them. Doug deletes the old UDT tag and
+   the unused tags, then renames the `_NEW` tags to the final names.
 
 ## Later parts (not built yet)
 Doug will add these one at a time, matching the planner; do not guess at
@@ -158,5 +189,5 @@ them:
 - Updating the matching Ignition Perspective objects.
 - Delivering small L5X import chunks, routine-only, so Doug retests only
   what he imports.
-- Finishing the UDT-to-AOI move (section above): steps 1 and 2 are
-  written; the rest is still being built.
+- Finishing the UDT-to-AOI move (section above): steps 1 to 6 are
+  written; the Ignition part is still to come.
