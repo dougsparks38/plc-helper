@@ -48,11 +48,13 @@ In `references/` next to this file. None needs loading for everyday work.
 | Backing up a Perspective view; `dropConfig`; indirect tag bindings; building a reusable equipment template; its gotchas and open questions | `references/perspective-templates-and-dropconfig.md` |
 | `view` vs. `root` custom properties; Embedded View binding scope; `Error_ExpressionEval` / `Error_InvalidPathSyntax`; the tooltip convention; diagnostic checklists | `references/perspective-binding-scope-and-errors.md` |
 | Importing a UDT definition; "Import Tags" greyed out; replacing a definition that has instances; the instance-import override error; the `INTERLOCK_AOI` case | `references/udt-import-replace-and-overrides.md` |
-| Delivering a new or changed Perspective view, panel, popup or page: the import-zip method, zip layout, script checks, what to tell Doug | `references/perspective-view-import-zip.md` |
+| Delivering a new or changed Perspective view, panel, popup or page: the import-zip method, zip layout, script checks, resizing every place that embeds a view that grew, what to tell Doug | `references/perspective-view-import-zip.md` |
 
 ## Perspective: delivering a new or changed view
 
 When delivering a new or changed Perspective view, read `references/perspective-view-import-zip.md` first. In short: build it into a copy of Doug's fresh full project export and hand over a small, script-checked import zip in the project's `working` folder; Doug must not edit the project between the export and the import. Paste-in-Designer JSON only if Doug asks for it.
+
+- **When a view you build or change grows, resize every place that embeds it** (Embedded View components in other views, templates, popups), in the same zip, so no new scroll bar appears and nothing is cut off on the parent screen. Doug expects this without being told. Check the free room around it, never move other components without asking, and report old and new sizes. Steps: the reference's "When a view grows" section.
 
 ## Tag history: digital vs. analog
 

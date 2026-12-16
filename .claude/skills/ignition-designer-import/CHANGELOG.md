@@ -2,6 +2,14 @@
 
 Change history for `PLCHelper\.claude\skills\ignition-designer-import\SKILL.md`. Not loaded with the skill.
 
+## 2026-12-16 — A view that grows: resize every place that embeds it
+
+- `references/perspective-view-import-zip.md`: new section "When a view grows: resize every place that embeds it". When a built or changed view gets bigger, find every Embedded View component (and popup call, page config, template) that shows it, resize each embedding component to at least the view's new size in the direction it grew, in the same import zip, prove by scripted diff that only those size/position numbers changed, check free room against every sibling (rotated bounds, pipes, the parent's size and `overflow: hidden`) and ask Doug rather than move anything, and report old and new numbers. Worked example: `BOP/ModeSelector` (170 x 600) embedded in `BOP/BOP` at x 1596, y 291, 170 x 600, confirmed from the 2026-12-16 12:01 export. Also one new script-check bullet in "The method" step 5 and one new bullet in "What to tell Doug".
+- SKILL.md: one bullet in "Perspective: delivering a new or changed view" and the reference-table row mention the resize rule.
+- Description unchanged: an 8-prompt trigger check showed the existing "create, add or change a Perspective view, panel, popup ..." wording already covers it.
+- Why: Doug's request (2026-12-16). He kept having to remind the agent that a view that grows shows an unwanted scroll bar inside its parent screen unless the embedding component is resized.
+- Sources: Doug's request; Inductive Automation 8.3 docs, "Embedded Views" (https://docs.inductiveautomation.com/docs/8.3/ignition-modules/perspective/views-in-perspective/embedded-views) and "Perspective - Embedded View" (https://www.docs.inductiveautomation.com/docs/8.3/appendix/components/perspective-components/perspective-embedding-palette/perspective-embedded-view).
+
 ## 2026-12-16 — Perspective view delivery method recorded
 
 - New reference `references/perspective-view-import-zip.md`: Doug's standard way to deliver a new or changed Perspective view. Doug takes a fresh full export; the agent builds the view into a copy (the original export stays untouched); the delivered import zip holds `project.json` plus only the changed view folders (`view.json`, `resource.json`); it is checked by script (JSON parses, expressions balanced, tag paths and view paths exist, diff against the export shows only the intended changes); Doug must not edit the project between export and import. Paste-in-Designer JSON is no longer the default.
