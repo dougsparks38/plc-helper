@@ -13,11 +13,15 @@ description: >-
   indirect tag binding syntax ({1} placeholders), parameterizing a reusable
   equipment view with a Tag_Path parameter, view vs. root custom properties,
   Embedded View params and binding scope, Error_ExpressionEval and
-  Error_InvalidPathSyntax (770/777), and the tag-path-in-tooltip self-check.
+  Error_InvalidPathSyntax (770/777), and the tag-path-in-tooltip self-check;
+  and how a new or changed view is delivered (an import zip built from a copy
+  of Doug's fresh full project export, checked by script).
   Use this whenever Doug configures or reviews tag history, imports or
   troubleshoots a UDT definition or tag-instance JSON in Designer, or builds,
   binds or debugs a Perspective view, template, embedded view or expression
-  binding, even if he never names this skill.
+  binding, and whenever he asks to create, add or change a Perspective view,
+  panel, popup, page or screen (or something on one, such as a header
+  button or a count), even if he never says "import" or names this skill.
 ---
 
 # Ignition Designer import and Perspective reference
@@ -44,6 +48,11 @@ In `references/` next to this file. None needs loading for everyday work.
 | Backing up a Perspective view; `dropConfig`; indirect tag bindings; building a reusable equipment template; its gotchas and open questions | `references/perspective-templates-and-dropconfig.md` |
 | `view` vs. `root` custom properties; Embedded View binding scope; `Error_ExpressionEval` / `Error_InvalidPathSyntax`; the tooltip convention; diagnostic checklists | `references/perspective-binding-scope-and-errors.md` |
 | Importing a UDT definition; "Import Tags" greyed out; replacing a definition that has instances; the instance-import override error; the `INTERLOCK_AOI` case | `references/udt-import-replace-and-overrides.md` |
+| Delivering a new or changed Perspective view, panel, popup or page: the import-zip method, zip layout, script checks, what to tell Doug | `references/perspective-view-import-zip.md` |
+
+## Perspective: delivering a new or changed view
+
+When delivering a new or changed Perspective view, read `references/perspective-view-import-zip.md` first. In short: build it into a copy of Doug's fresh full project export and hand over a small, script-checked import zip in the project's `working` folder; Doug must not edit the project between the export and the import. Paste-in-Designer JSON only if Doug asks for it.
 
 ## Tag history: digital vs. analog
 
