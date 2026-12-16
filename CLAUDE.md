@@ -547,6 +547,12 @@ Studio 5000 tag-export CSV (data rows:
   data-type column to mark rows he has checked. Leave both alone, and tell
   him to clear them before import.
 
+**Tag-only imports are CSV, never L5X (Doug, 2026-12-16).** A stand-alone
+Studio 5000 tag import is a CSV (Tools > Import Tags), never an L5X. An L5X
+is for routine, rung, AOI, UDT or program imports and carries its own tags.
+Never hand Doug a stand-alone tags L5X. Rule and CSV layout:
+`.claude/skills/plc-aoi-upgrade-carry-forward/references/studio5000-tag-import-csv.md`.
+
 ## Key design patterns
 
 **Alarm debounce**: All alarms use a `TON` timer before setting the
