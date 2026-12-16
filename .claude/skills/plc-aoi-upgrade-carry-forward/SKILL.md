@@ -169,6 +169,11 @@ exports. Part 1b and the UDT-to-AOI section describe edits Doug makes by hand.
    differs from its default (MODVLV_PIDE_AOI's `PID_Auto` defaults to 0 and
    must be 1). Doug may build the rung by hand instead: then give him the
    call text and the tag to create.
+   **Tag-only imports are CSV, never L5X.** Tags needed by a rung or routine
+   import travel inside that L5X (say "the tags come in with the routine
+   import"); tags needed on their own go in a Studio 5000 tag import CSV.
+   Never hand Doug a stand-alone tags L5X. Rule, CSV layout and what is not
+   confirmed: `references\studio5000-tag-import-csv.md`.
 5. **MODVLV_AOI with MODVLV_PIDE_AOI.** Call the PIDE AOI before the valve
    AOI. Its PIDE_Name must be the PID_ENHANCED tag the function block
    diagram runs; after a rename there can be two PID_ENHANCED tags. While

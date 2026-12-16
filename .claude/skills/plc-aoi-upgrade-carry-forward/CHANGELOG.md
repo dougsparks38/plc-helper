@@ -1,5 +1,13 @@
 # plc-aoi-upgrade-carry-forward: change history
 
+## 2026-12-16: tag-only imports are CSV, never L5X
+
+- A. New reference `references/studio5000-tag-import-csv.md`: tags needed on their own go in a Studio 5000 tag import CSV (Tools > Import Tags); an L5X is for routine, rung, AOI, UDT or program imports and carries its own tags; never call an L5X a tag import or deliver a stand-alone tags L5X; when a routine import carries the tags, say so in the steps. CSV layout copied from PLCHelper_Lessons.md (2026-11-30); program scope, REAL radix, array elements, bit comments and array dimensions marked not confirmed.
+- B. SKILL.md step 4 ("Rung import files") gets a short paragraph pointing to the reference.
+- C. Description unchanged: an 8-prompt trigger check showed AOI-work prompts already trigger this skill, and adding generic tag-import wording would make an AOI carry-forward skill fire on unrelated tag work.
+- Why: Doug's instruction 2026-12-16 after stand-alone tags L5X files were delivered on 2026-12-14 and 2026-12-15.
+- Name unchanged. Script and worked example unchanged.
+
 ## 2026-12-14: Part 2, wrapper routine comparison for one AOI
 
 - A. New section "Comparing the wrapper routines for one AOI (Part 2)", written from the real CONSPD4_AOI job (BOP Flare_FLR vs O2 A_Air_Compressor_AC001, then dryer and oxygen generator): find every calling routine, compare rung by rung in one numbered list, Doug decides copy/keep/drop, later routines compare against the one just finished, flag real gaps (INTRLK_scdi chain, AUTO_PB_scdo), Doug makes every edit in Studio 5000, record the AOI finished only on Doug's word.
