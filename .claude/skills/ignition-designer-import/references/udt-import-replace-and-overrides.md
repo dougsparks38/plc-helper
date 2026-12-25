@@ -3,7 +3,7 @@
 Purpose: full detail behind the "UDT definition import", "Replacing a UDT definition" and "Instance import override error" rules in SKILL.md (sources, mechanisms, version notes, the known live case).
 Moved from SKILL.md on 2026-12-13; wording preserved.
 
-Cross-file pointers: "the History conventions earlier in this file" (in "Replacing a UDT definition that already has instances", paragraph "Where the config lives decides the exposure", last bullet) now lives in `references/tag-history.md`, section "Ignition tag History — digital vs. analog configuration". Every other "above" in this file points within this file. The original text below is unchanged.
+Cross-file pointers: "the History conventions earlier in this file" (in "Replacing a UDT definition that already has instances", paragraph "Where the config lives decides the exposure", last bullet) now lives in `references/tag-history.md`, section "Ignition tag History — digital vs. analog configuration". Every other "above" in this file points within this file. The original text below is unchanged, except for dated correction notes.
 
 ---
 
@@ -258,6 +258,16 @@ this is what it looks like.
    hand-typed one under either policy.
 3. Only if members genuinely need to exist on the instances, fix the
    **definition** (TASK_004 side) — never the instance file.
+
+> **Correction (2026-12-25) to steps 1 and 2.** Step 1 is safe only when the
+> member entries are bare stubs; an entry with alarms, limits or any other
+> setting is a real override and must stay in the file. Step 2 implies
+> `MergeOverwrite` protects parameters the file does not mention. Do not rely
+> on that: a partial-instance import blanked the parameters of live instances
+> on 2026-12-25 (collision policy used: not known). For instances that already
+> exist, write each one complete from a fresh export and test one tag first.
+> Detail: `engineering-limits-and-units.md`, "Why each instance is written
+> complete".
 
 **Known live case: `INTERLOCK_AOI` (Blue Sky).** Confirmed 2026-09-11 by
 reading Doug's own definition export. The real Ignition `INTERLOCK_AOI`

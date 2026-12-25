@@ -50,6 +50,7 @@ once the spec is solid.
 | TASK_016 | Delete null-value memory tags from one Ignition tag folder | Built 2026-11-24, awaiting Doug's first dry run — `delete_null_memory_tags.py` | Designer Script Console script (8.3, Jython 2.7). Walks one named folder and its sub-folders and lists every atomic memory tag whose current value is null; `MODE = "DELETE"` deletes exactly that list and reports each per-tag result. Default `DRY_RUN`. Never touches folders, non-memory tags, UDT instances or definitions, read-only or unreadable tags, or the System provider. |
 | TASK_017 | Find and clean up orphaned Perspective views on an Ignition Edge gateway | Built 2026-11-29, awaiting Doug's review — `ignition_view_orphans.py` + skill `ignition-screen-orphans` | Compares a fresh Edge project export with a fresh main export and lists every Edge-only view (left behind because an import never removes views), with a reference check that ignores references from views also being removed. Read-only `check` of the approved list; optional `rename` (to `zz delete <name>`) and `delete` modes write a new zip and never touch an input. Safest route is doing the renames and deletes by hand in the Edge Designer from the list. |
 | TASK_018 | Report unused Perspective views on the main Ignition development gateway | Built 2026-11-29, awaiting Doug's review — `ignition_view_orphans.py unused` + skill `ignition-unused-views-main` | Report-only. From ONE fresh main project export, lists every view no other view, page, dock, popup, script or param uses (UNUSED), views used only by unused views (UNUSED-CHAIN), views only a bound view path could reach (DYNAMIC-REVIEW) and page/dock entry points (PAGE-ENTRY). Writes a CSV only; never renames or deletes anything and never changes the export. Any change on main is Doug's, by hand in Designer. |
+| TASK_019 | Set engineering limits and blank units on existing Ignition tag instances | Implemented 2026-12-25, import-verified by Doug — `generate_ignition_eng_limits.py` | From a fresh tag export and a program L5X, writes an import file that sets `engLow` / `engHigh` on the set point members of each `LEVELIN3_AOI` and `FLOWIN3_AOI` instance, and optionally fills a blank `EngUnit`. Every instance is written complete, exactly as exported apart from those values. Never touches a UDT definition. |
 
 ---
 
@@ -803,7 +804,10 @@ Notes on this table:
 - **`EngUnit` is created but left blank** wherever it applies. There is
   no way to derive an engineering unit automatically — the same
   conclusion reached everywhere else this has come up. Doug fills it in
-  per instance afterward.
+  per instance afterward. *Update 2026-12-25: this tool still creates it
+  blank, but where the rung comment reads `4 to 20 mA = X to Y <units>`,
+  TASK_019 (`generate_ignition_eng_limits.py --fill-units`) can fill the
+  blanks on `FLOWIN3_AOI` and `LEVELIN3_AOI` instances after import.*
 - **`INTERLOCK_AOI`'s "many other parameters with default values"** are
   expected to read in correctly with no special handling. They live on
   the UDT *definition* and are inherited by the instance, so the script
@@ -4544,7 +4548,59 @@ pass (12 existing, 4 new).
 
 ---
 
-*Last updated: November 29, 2026 — added TASK_018 (report-only list of
+## TASK_019 — Set engineering limits and blank units on existing Ignition tag instances
+
+**Status:** Implemented 2026-12-25 as `generate_ignition_eng_limits.py`
+(quick help: `generate_ignition_eng_limits - help.md`). Doug imported its
+output on a real job: one tag first, then the full set of 44 instances with
+`MergeOverwrite`. Parameters kept, units filled, limits correct, no errors.
+
+### Purpose
+
+Set point entry on the control popups needs the right engineering low and high
+on each tag. The PLC program already holds the ranges, so nobody should type
+them again in Designer.
+
+### Inputs
+
+A fresh tag export of the folder (not a UDT export) and a full-program L5X.
+
+### Process
+
+Sources per AOI type, the members set, the import steps and the reasons are in
+the `ignition-designer-import` skill,
+`references/engineering-limits-and-units.md` (not repeated here, Lesson 9).
+In short: find the instances by `typeId`, read each range from the program,
+copy each instance whole from the export, change only the intended values, and
+refuse to write if anything else would differ.
+
+### Outputs
+
+One import JSON and a printout of every value, with 0/0 ranges marked and
+program tags that are missing from the export listed.
+
+### Relationship to TASK_005
+
+TASK_005 creates new instances and leaves `EngUnit` blank. TASK_019 updates
+instances that already exist, and can fill those blanks. TASK_005's own code
+is unchanged.
+
+### Open Questions / Notes
+
+- Only `LEVELIN3_AOI` and `FLOWIN3_AOI` have a rule. `CONSPD4_AOI`,
+  `MODVLV_AOI` and `VARSPD_AOI` are skipped on Doug's instruction.
+- Units are read only from the `4 to 20 mA = X to Y <units>` form. Comments
+  written as "Units are ..." are not read; with `--fill-units`, a blank
+  instance with only that form makes the script stop and name it.
+- Instances nested inside another UDT instance are not searched.
+- The first version wrote partial instances and failed on import; see the
+  work log, 2026-12-25.
+
+---
+
+*Last updated: December 25, 2026 — added TASK_019 (engineering limits and
+blank units on existing tag instances) and a pointer to it from TASK_005's
+`EngUnit` note. Prior update, November 29, 2026 — added TASK_018 (report-only list of
 unused Perspective views on the main Ignition development gateway; the
 `unused` subcommand of the TASK_017 tool). Prior update, November 29, 2026
 — added TASK_017 (find and clean up

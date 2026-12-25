@@ -2,6 +2,15 @@
 
 Change history for `PLCHelper\.claude\skills\ignition-designer-import\SKILL.md`. Not loaded with the skill.
 
+## 2026-12-25 — Engineering limits and units on existing instances; partial-instance advice corrected
+
+- New reference `references/engineering-limits-and-units.md` and a short SKILL.md section: how to set `engLow` / `engHigh` and blank `EngUnit` on existing tag instances with `generate_ignition_eng_limits.py` (TASK_019), with the source per AOI type.
+- New SKILL.md section "Updating existing tag instances: write each one complete".
+- Corrected: the instance-import Fix step 2 implied `MergeOverwrite` protects parameters the file leaves out; it now says to write existing instances complete. Fix step 1 (strip the `tags` array) is now limited to bare stubs with no overrides. The reference keeps its original text with a dated correction note.
+- Description: added engineering limits, ranges and units on tags, and updating existing instances, as triggers. Topic wording shortened to make room; every existing topic and trigger kept. The previous description is in git history (commit 70eb58f and earlier).
+- Why: on 2026-12-25 a partial-instance import file blanked the parameters of live instances. The rebuilt complete-instance file passed on one tag, then on the full set with `MergeOverwrite`. The policy used on the failed import is not known.
+- Formal test runs and description optimization skipped, approved by Doug.
+
 ## 2026-12-16 — A view that grows: resize every place that embeds it
 
 - `references/perspective-view-import-zip.md`: new section "When a view grows: resize every place that embeds it". When a built or changed view gets bigger, find every Embedded View component (and popup call, page config, template) that shows it, resize each embedding component to at least the view's new size in the direction it grew, in the same import zip, prove by scripted diff that only those size/position numbers changed, check free room against every sibling (rotated bounds, pipes, the parent's size and `overflow: hidden`) and ask Doug rather than move anything, and report old and new numbers. Worked example: `BOP/ModeSelector` (170 x 600) embedded in `BOP/BOP` at x 1596, y 291, 170 x 600, confirmed from the 2026-12-16 12:01 export. Also one new script-check bullet in "The method" step 5 and one new bullet in "What to tell Doug".

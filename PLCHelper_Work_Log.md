@@ -3,6 +3,15 @@
 
 ---
 
+### 2026-12-25 — no job number — TASK_019 built: engineering limits and blank units on existing Ignition tag instances
+- **Work done:** Built `generate_ignition_eng_limits.py` and its quick-help file. It reads a tag export and a program L5X and writes an import file that sets `engLow` / `engHigh` on the set point members of each `LEVELIN3_AOI` and `FLOWIN3_AOI` instance, and with `--fill-units` fills a blank `EngUnit` from the rung comment. Used on a real job: 44 instances, 160 members, 11 units filled; checked by a separate script, then imported by Doug with no errors. Added TASK_019 to `PLCHelper_Tasks.md` with a pointer from TASK_005. Updated the `ignition-designer-import` skill (new reference `engineering-limits-and-units.md`, two new sections, corrected partial-instance advice, wider description). Finished.
+- **What failed / what fixed it:** the first import file held only the targeted members, relying on the documented `MergeOverwrite` wording that missing properties are kept. On import, the instances' Description, DeviceName and EngUnit came in blank and the members went to Error; Doug restored the tags from the original export. Fixed by writing every instance complete, exactly as exported, with only the intended values changed. A one-tag file passed first, then the full file. The collision policy used on the failed import is not known; the passing full import used `MergeOverwrite`.
+- **Decisions:** Doug's: limits go on each tag instance, never in the UDT; copy the `LEVELIN3_AOI` values as they are, even when not configured yet; skip `CONSPD4_AOI`, `MODVLV_AOI` and `VARSPD_AOI`; fill units only where blank; update the skill only after the import passed, without formal skill test runs.
+- **Learned:** a partial tag instance is not safe to import over a live one. Units can be read from the program when the rung comment follows the `4 to 20 mA = X to Y <units>` form, which TASK_005 had recorded as not possible.
+- **Open / follow-up:** nothing for the tool; rerun it on a fresh program export after the PLC ranges are corrected (job detail belongs in the job's own log).
+- **Billing note:** tool work; the job use belongs to the job's own log. Extra time went to the failed first import and rebuild.
+- **Source:** PLCHelper dispatch from the Assistant session, 2026-12-25.
+
 ### 2026-12-14 — no job number — plc-aoi-upgrade-carry-forward: UDT-to-AOI steps 3 to 6 and Part 2 added
 - **Work done:** two documentation updates to `.claude/skills/plc-aoi-upgrade-carry-forward/` (`SKILL.md` and `CHANGELOG.md` only; script and exports untouched), each dispatched, committed and pushed.
   - Commit `f7d54fb`: replaced the "more steps to come" paragraph of the UDT-to-AOI section with steps 3 to 6: swap one rung, never a replacement routine; rung import files use `Use="Context"` for the AOI definition (a `Use="Reference"` file fails with Error 12740-0 when the program lacks the AOI), controller-scope tags, `PID_Auto` = 1; MODVLV_AOI with MODVLV_PIDE_AOI wiring; clean-up is report-only. "Later parts" updated.

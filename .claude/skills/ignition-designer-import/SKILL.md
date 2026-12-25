@@ -2,26 +2,26 @@
 name: ignition-designer-import
 description: >-
   Ignition Designer and Perspective know-how for PLCHelper. Covers tag History
-  configuration for digital vs. analog tags (Deadband Style, Historical
-  Deadband, Sample Mode, Max Time, the Casne standing defaults); importing
-  generated UDT definitions (TASK_004) and "Import Tags" showing greyed out;
-  replacing a UDT definition that already has instances (MergeOverwrite vs.
-  Overwrite, override loss, why not to rename or "zz delete" it first);
-  importing tag instances (TASK_005) and the "does not have item 'X' for
-  overrides, and cannot accept children tags" error; and Perspective template
-  work: exporting a view before editing it, dropConfig UDT drag-and-drop,
-  indirect tag binding syntax ({1} placeholders), parameterizing a reusable
-  equipment view with a Tag_Path parameter, view vs. root custom properties,
-  Embedded View params and binding scope, Error_ExpressionEval and
-  Error_InvalidPathSyntax (770/777), and the tag-path-in-tooltip self-check;
-  and how a new or changed view is delivered (an import zip built from a copy
-  of Doug's fresh full project export, checked by script).
-  Use this whenever Doug configures or reviews tag history, imports or
-  troubleshoots a UDT definition or tag-instance JSON in Designer, or builds,
-  binds or debugs a Perspective view, template, embedded view or expression
-  binding, and whenever he asks to create, add or change a Perspective view,
-  panel, popup, page or screen (or something on one, such as a header
-  button or a count), even if he never says "import" or names this skill.
+  for digital vs. analog tags (Deadband Style, Sample Mode, Max Time, Casne
+  defaults); importing UDT definitions (TASK_004) and "Import Tags" greyed
+  out; replacing a UDT definition that has instances (MergeOverwrite vs.
+  Overwrite, override loss); importing tag instances (TASK_005) and the "does
+  not have item 'X' for overrides" error; updating existing tag instances from
+  the PLC program (TASK_019): engineering high and low limits (EngHigh /
+  EngLow, "eng highs and lows", ranges) and blank engineering units (EngUnit);
+  and Perspective work: dropConfig UDT drag-and-drop, indirect tag binding
+  syntax, reusable equipment views with a Tag_Path parameter, view vs. root
+  custom properties, Embedded View params and binding scope,
+  Error_ExpressionEval and Error_InvalidPathSyntax (770/777), the tooltip
+  self-check, and delivering a view as an import zip.
+  Use this whenever Doug configures or reviews tag history, asks to set,
+  update or fix engineering highs and lows, limits, ranges or units on
+  Ignition tags, imports or troubleshoots a UDT definition or tag-instance
+  JSON in Designer, builds, binds or debugs a Perspective view, template,
+  embedded view or expression binding, or asks to create, add or change a
+  Perspective view, panel, popup, page or screen (or something on one, such as
+  a header button or a count), even if he never says "import" or names this
+  skill.
 ---
 
 # Ignition Designer import and Perspective reference
@@ -48,6 +48,7 @@ In `references/` next to this file. None needs loading for everyday work.
 | Backing up a Perspective view; `dropConfig`; indirect tag bindings; building a reusable equipment template; its gotchas and open questions | `references/perspective-templates-and-dropconfig.md` |
 | `view` vs. `root` custom properties; Embedded View binding scope; `Error_ExpressionEval` / `Error_InvalidPathSyntax`; the tooltip convention; diagnostic checklists | `references/perspective-binding-scope-and-errors.md` |
 | Importing a UDT definition; "Import Tags" greyed out; replacing a definition that has instances; the instance-import override error; the `INTERLOCK_AOI` case | `references/udt-import-replace-and-overrides.md` |
+| Setting engineering limits or blank engineering units on existing tag instances; why a partial instance is not safe to import | `references/engineering-limits-and-units.md` |
 | Delivering a new or changed Perspective view, panel, popup or page: the import-zip method, zip layout, script checks, resizing every place that embeds a view that grew, what to tell Doug | `references/perspective-view-import-zip.md` |
 
 ## Perspective: delivering a new or changed view
@@ -155,10 +156,26 @@ Rules (detail: `references/udt-import-replace-and-overrides.md`, "Replacing a UD
 - **Replace in place:** import the new JSON straight over the existing definition of the same name with **Collision Policy = `MergeOverwrite`**. Never delete or rename the definition first; for overrides, rename-first and delete-first are the same operation.
 - **Do not apply Doug's "zz delete" rename habit to a UDT definition**; renaming it out of the way is the rename-first procedure. Carry this reminder into every future task that imports an updated UDT definition.
 - `Overwrite` (as of 8.1.8) completely replaces a definition and deletes any member missing from the file, so regenerated JSON missing a hand-added member silently removes it. There is no selective-merge option for members.
-- `MergeOverwrite` is right for this operation only. To **remove** a property or reset it to default, plain **`Overwrite`** is required, because `MergeOverwrite` leaves absent keys unchanged (example: TASK_010 `fix_alarm_tags.py` rule-9 output; detail in `PLCHelper_Tasks.md` TASK_010). Rule of thumb: changing or adding values → `MergeOverwrite`; removing or resetting → `Overwrite`.
+- `MergeOverwrite` is right for this operation only. To **remove** a property or reset it to default, plain **`Overwrite`** is required, because `MergeOverwrite` leaves absent keys unchanged (example: TASK_010 `fix_alarm_tags.py` rule-9 output; detail in `PLCHelper_Tasks.md` TASK_010). Rule of thumb: changing or adding values → `MergeOverwrite`; removing or resetting → `Overwrite`. For tag instances, this does not make a partial file safe; see "Updating existing tag instances" below.
 - Keep configuration on the definition wherever possible and treat per-instance overrides as fragile across any definition replacement (UDT parameter values on instances survive; other property overrides do not). Definition-level config must be present in the regenerated JSON or the import removes it, so TASK_004's output completeness is the real exposure.
 - **Pre-flight every time:** export the definition *and* separately export the instances (an instance export does not include the definition); on a production gateway also take a Gateway backup. There is no undo once instances re-bind.
 - Override loss on delete-and-re-add is long-standing, staff-described as intended; do not expect a fix. Version specifics (8.1.6 bug, 8.3.1 rename fix) are in the reference.
+
+## Updating existing tag instances: write each one complete
+
+- Start from a **fresh tag export** and write each instance exactly as exported (`parameters`, every member entry, alarms, all other overrides), changing only the intended values. Do not send a partial instance and rely on `MergeOverwrite` to keep the rest. Why: on 2026-12-25 a file without the `parameters` block blanked Description, DeviceName and EngUnit on a live system and put the members in Error. The collision policy used on that import is not known, so do not state that merge caused it.
+- Check by script that nothing else differs from the export, and **test one tag first**. Keep the original export as the restore file.
+
+## Engineering limits and blank engineering units on existing instances
+
+Tool: `generate_ignition_eng_limits.py` (run steps: `generate_ignition_eng_limits - help.md`; detail: `references/engineering-limits-and-units.md`).
+
+- Set `engLow` / `engHigh` on each tag **instance**, never in the UDT, because a UDT change would give every device the same range.
+- `LEVELIN3_AOI`: copy the PLC tag's `ENG_Lo` / `ENG_Hi` to `HiHi_scao`, `Hi_scao`, `Lo_scao`, `LoLo_scao` exactly as they are, even 0 and 0. Doug wants a faithful copy and fixes the PLC later; report the odd values, do not skip or correct them.
+- `FLOWIN3_AOI`: take the range from the calling rung's comment (`4 to 20 mA = X to Y units`) for `Hi_scao`, `Lo_scao`.
+- `CONSPD4_AOI`, `MODVLV_AOI`, `VARSPD_AOI`: skip. For any other type, ask Doug for the source and members.
+- Units (`--fill-units`): from the same rung comment, only where `EngUnit` is blank. TASK_005 creates it blank, so expect this after new instances are generated.
+- Import with the exported folder selected; `MergeOverwrite` with complete instances is the combination proven on 2026-12-25.
 
 ## Importing tag instances: "does not have item 'X' for overrides"
 
@@ -168,5 +185,5 @@ Rules (detail: `references/udt-import-replace-and-overrides.md`, "Importing tag 
 - It is not a Collision Policy problem, not the `MergeOverwrite` definition-replacement guidance above (different operation), and not a `--folder-mode flat`/`wrap` problem.
 - The error is reported once per target path and names only the **first** offending child; "Error 1 of 9" means nine target paths, and every undeclared member is likely a problem.
 - Diagnose in one step: export the target type's **definition** and compare its member names with the `name` values in the import file's per-instance `tags` array. Do not start with the tag at the failing path.
-- Fix, in order: (1) strip the per-instance `tags` array (or emit it empty); an instance with just `name` / `tagType` / `typeId` / `parameters` imports cleanly on definition defaults. (2) Re-import with `MergeOverwrite` when existing instances may carry parameter overrides the file does not mention (`Overwrite` drops them; a generated blank `Description` overwrites a hand-typed one under either policy). (3) Only if members genuinely must exist, fix the **definition** (TASK_004 side), never the instance file.
-- Why stripping is safe: the per-member stubs an instance export emits (and `generate_ignition_tags.py` mirrors) carry no properties, so they override nothing and are the only part of the file that can raise this error. The confirmed `INTERLOCK_AOI` case is written up in the reference.
+- Fix, in order: (1) strip the per-instance `tags` array (or emit it empty); an instance with just `name` / `tagType` / `typeId` / `parameters` imports cleanly on definition defaults. Do this only when the member entries are bare stubs; check first that none carries an override. (2) Re-import. If the instances already exist, do not count on `MergeOverwrite` to keep what the file leaves out: put their current parameter values and overrides in the file, from a fresh export (see "Updating existing tag instances" above). `Overwrite` drops anything missing, and a generated blank `Description` overwrites a hand-typed one under either policy. (3) Only if members genuinely must exist, fix the **definition** (TASK_004 side), never the instance file.
+- Why stripping bare stubs is safe: they carry only `name` and `tagType`, so they override nothing and are the only part of the file that can raise this error. A real export can also hold member entries with alarms, limits or other settings; stripping those would lose them from the file. The confirmed `INTERLOCK_AOI` case is written up in the reference.
