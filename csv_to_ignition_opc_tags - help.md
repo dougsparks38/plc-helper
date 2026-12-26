@@ -40,5 +40,6 @@ CSV's `ignition_data_type`.
 
 The output is **not validated** until a small trial import in Ignition
 (a copy of one folder, or a test provider) shows good quality on the bound
-tags. Changing/adding properties is a `MergeOverwrite`-safe import; see the
+tags. Import with Collision Policy `Overwrite`. The file must carry every
+property a tag should keep, so take `--base` from a fresh export; see the
 Ignition notes in TRUSTED_SOURCES.md.

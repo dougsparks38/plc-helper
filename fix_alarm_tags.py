@@ -77,13 +77,10 @@ applies every value change and SILENTLY KEEPS the three overridden history
 properties. Only `Overwrite` -- "a complete overwrite of the tag" --
 clears them.
 
-This is the opposite of CLAUDE.md's UDT-definition guidance, and both are
-correct; do not "fix" either to match the other. That guidance
-(`MergeOverwrite`, never delete or rename first) is about replacing a UDT
-*definition that has live instances*, where the risk is destroying member
-IDs and losing per-instance overrides. This is a folder of plain alarm tags
-with no definition and no instances, where removing overrides is the entire
-point.
+`Overwrite` is the only policy Doug uses (2026-12-26), here and for UDT
+definitions; see the ignition-designer-import skill for the definition case.
+This is a folder of plain alarm tags with no definition and no instances,
+where removing overrides is the entire point.
 
 THE CORRECTED FILE IS ONLY AS CURRENT AS THE EXPORT IT WAS BUILT FROM.
 Weston's export predates Doug's live `_Test500` correction, so it still

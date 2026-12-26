@@ -763,7 +763,7 @@ supplied the mapping directly. It is implemented in
 | `CONSPD4_AOI` | **`CONSPD2_AOI`** | `DeviceName`, `Description` | ✅ **Yes** — Doug confirmed the Designer import 2026-09-11 |
 | `FLOWIN3_AOI` | `FLOWIN3_AOI` (same — omit `--udt-name`) | `DeviceName`, `Description`, `EngUnit` | ✅ **Yes** — Doug confirmed all test steps passed on Designer import 2026-09-11 |
 | `FLOWVLV_AOI` | **`FLOWVLV2_AOI`** | `DeviceName`, `Description` | ✅ **Yes** — Doug confirmed all 7 test steps passed on Designer import 2026-09-11 |
-| `INTERLOCK_AOI` | `INTERLOCK_AOI` (same — omit `--udt-name`) | `DeviceName`, `Description` (+ many defaulted params, see note) | ❌ **Blocked** — 15/15 structural checks passed 2026-09-11, but the real UDT's 64 hand-expanded members (`Interlock_00`–`_31`/`Visibility_00`–`_31`) share zero names with the 5 emitted here; import fails. See `CLAUDE.md`'s import-troubleshooting section for the fix (strip the `tags` array, re-import with `MergeOverwrite`). |
+| `INTERLOCK_AOI` | `INTERLOCK_AOI` (same — omit `--udt-name`) | `DeviceName`, `Description` (+ many defaulted params, see note) | ❌ **Blocked** — 15/15 structural checks passed 2026-09-11, but the real UDT's 64 hand-expanded members (`Interlock_00`–`_31`/`Visibility_00`–`_31`) share zero names with the 5 emitted here; import fails. See `CLAUDE.md`'s import-troubleshooting section for the fix (strip the `tags` array, re-import with `Overwrite`; for instances that already exist, the file must carry their current parameter values and overrides, from a fresh export). |
 | `LEVELIN3_AOI` | `LEVELIN3_AOI` (same — omit `--udt-name`) | `DeviceName`, `Description`, `EngUnit` | ❌ No |
 | `MODVLV` | `MODVLV` (same — omit `--udt-name`) | `DeviceName`, `Description`, `EngUnit`, `Analog_Vlv` (Integer, default `0`) | ❌ No |
 | `VARSPD2_AOI` | **`VARSPD_AOI`** | `DeviceName`, `Description`, `EngUnit` | ❌ No |
@@ -2007,7 +2007,8 @@ their live Designer state changes.
 instances as the fifth run, `tags: []` on all of them.
 
 **Confirmed working by Doug (2026-09-12) — promoted to export-verified.**
-Re-imported with `MergeOverwrite`, worked — the `Bad_Unsupported` error
+Re-imported with `Overwrite` *(corrected 2026-12-26, per Doug; first recorded
+as `MergeOverwrite`)*, worked — the `Bad_Unsupported` error
 is gone. `INTERLOCK_AOI` is now the eighth and final type at this grade.
 **All 8 qualifying types (`ALARM_AOI`, `CONSPD4_AOI`, `FLOWIN3_AOI`,
 `FLOWVLV_AOI`, `LEVELIN3_AOI`, `VARSPD2_AOI`, `MODVLV`, `INTERLOCK_AOI`)
@@ -2896,14 +2897,12 @@ on `CP_6000_PLC_Comm_Loss_Alm`. Only **`Overwrite`** ("a complete
 overwrite of the tag") actually clears them. The script prints this
 instruction in its own report every run.
 
-**This is the opposite of CLAUDE.md's UDT-definition guidance, and both
-are correct** — do not "fix" either one to match the other. That
-guidance (`MergeOverwrite`, never delete or rename first) is about
-replacing a **UDT definition that has live instances**, where the risk
-is destroying member IDs and losing per-instance overrides. This is a
-folder of **plain alarm tags** with no definition and no instances, where
-the goal is precisely to remove overrides. Different operation,
-different correct policy.
+`Overwrite` is the only policy Doug uses, here and for UDT definitions
+*(changed 2026-12-26; this paragraph used to contrast it with
+`MergeOverwrite` guidance for definitions)*. For replacing a **UDT
+definition that has live instances**, see the `ignition-designer-import`
+skill. This is a folder of **plain alarm tags** with no definition and no
+instances, where the goal is precisely to remove overrides.
 
 ### Open Questions
 
@@ -3063,6 +3062,10 @@ situation."
 **All 7 types are BUILT as of 2026-09-15. Nothing is unstarted.** What
 remains is testing, on 3 of them.
 
+*Correction (2026-12-26, per Doug): every import recorded in this task used
+`Overwrite`. This section first said `MergeOverwrite`, which he has never
+used; the text below is corrected.*
+
 - **LIVE-VERIFIED (4):** `ALARM_AOI` (pilot), `CONSPD4_AOI`, `FLOWIN3_AOI`,
   `FLOWVLV_AOI` — imported by Doug and confirmed firing and clearing.
 - **BUILT, NOT YET TESTED (3):** `LEVELIN3_AOI`, `VARSPD2_AOI`, `MODVLV` —
@@ -3079,7 +3082,7 @@ generator cannot express a **per-member** priority — see the section below
 before regenerating anything.
 
 The pilot is no longer pending: Doug imported `ALARM_AOI` with
-`MergeOverwrite`, confirmed the alarm is *inherited* (not a local override)
+`Overwrite`, confirmed the alarm is *inherited* (not a local override)
 on 3 real instances, and forced the bit on `O2_AC001_FAILURE` — it went
 **Active, Priority High** within seconds and cleared correctly. The full
 verification record lives in `BlueSky/BLUE_SKY_STATUS.md`'s Completed
@@ -3088,7 +3091,7 @@ run and are reflected below: the `activePipeline` correction, and the
 gateway pipeline gap.
 
 `CONSPD4_AOI` was built and live-verified the same day — Doug imported it
-with `MergeOverwrite` and every check passed, including a forced bit going
+with `Overwrite` and every check passed, including a forced bit going
 Active/High and clearing. Details in the `CONSPD4_AOI` section below.
 
 Rule 5 is therefore satisfied for both types built so far. The remaining 5
@@ -3276,7 +3279,7 @@ a regeneration could quietly revert live work that never came from the L5X.
 
 Automated fidelity check, run at build time: with the `alarms` array
 stripped back off, the output compares **identical** to the live export's
-`ALARM_AOI` object. The `MergeOverwrite` import therefore changes exactly
+`ALARM_AOI` object. The `Overwrite` import therefore changes exactly
 one thing.
 
 The alarm JSON produced:
@@ -3336,15 +3339,13 @@ counterproductive — renaming is the "rename-first" procedure the
 both destroy the member IDs that per-instance overrides are keyed to.
 Overwrite the existing definition in place.
 
-Collision Policy must be **`MergeOverwrite`**, not `Overwrite`. This import
-*adds* a property, and the rule of thumb is: changing or adding values →
-`MergeOverwrite` is safe; removing a property or resetting one to its
-default → `Overwrite` is required. Plain `Overwrite` would delete any member
-not present in the import file.
+Collision Policy is **`Overwrite`** (changed 2026-12-26; this step used to say
+`MergeOverwrite`). `Overwrite` deletes any member not present in the import
+file, so the file must carry the complete definition: export the live
+definition first, build from that export, and check no member is missing.
 
-Both points above were confirmed in practice during the live `ALARM_AOI`
-import: pre-existing per-instance overrides survived `MergeOverwrite`
-untouched, and the alarm showed as *inherited* rather than local on every
+Recorded during the live `ALARM_AOI` import: pre-existing per-instance
+overrides survived it untouched, and the alarm showed as *inherited* rather than local on every
 instance spot-checked.
 
 **Type-specific gotcha for `CONSPD4_AOI`:** import the file under the
@@ -3363,7 +3364,7 @@ pointed at a different type.
 
 **Live verification passed in full (Doug, 2026-09-15).** Every step of the
 import + live-fire procedure came back clean:
-- Imported with Collision Policy `MergeOverwrite`, overwriting the existing
+- Imported with Collision Policy `Overwrite`, overwriting the existing
   definition **in place** — no rename, no `zz delete` staging
 - Landed on the existing **`CONSPD2_AOI`** definition; **no orphan** was
   created under the L5X name `CONSPD4_AOI` — the name-pairing hazard called
@@ -3372,7 +3373,7 @@ import + live-fire procedure came back clean:
   `CBAux_alm`); **`UnACK_Alm` carries none**, confirming the standing
   exclusion held through a real import and not just at generation time
 - Spot-checked real instances show the alarms as **inherited**, not local
-  overrides, and **pre-existing per-instance overrides survived** the merge
+  overrides, and **pre-existing per-instance overrides survived** the import
 - A forced alarm bit went **Active, Priority High** and **cleared
   correctly**
 - `CBAux_alm`'s blank `notes` appeared exactly as predicted — confirmed
@@ -3383,7 +3384,7 @@ pilot established the mechanism on a *single-alarm* definition. `CONSPD4_AOI`
 carries three, so it is the first real evidence that (a) three alarms all
 named `Alarm` on different members of one definition genuinely do not
 collide in a live gateway — not just per the documentation — and (b) the
-standing exclusion table survives a real `MergeOverwrite` rather than being
+standing exclusion table survives a real `Overwrite` import rather than being
 a generation-time-only nicety.
 
 **Deliverable:** `BlueSky/CONSPD2_AOI UDT definition with alarms
@@ -3430,7 +3431,7 @@ member-case fixes already applied by hand to this very type).
 
 **Automated fidelity check, run at build time:** with the three `alarms`
 arrays stripped back off, the output compares **identical** to the live
-export's `CONSPD2_AOI` object. The `MergeOverwrite` import therefore changes
+export's `CONSPD2_AOI` object. The `Overwrite` import therefore changes
 exactly those three things and nothing else.
 
 ### ⚠ Open item — `CBAux_alm`'s `notes` is blank, and nothing was invented
@@ -3485,7 +3486,7 @@ two. **Fidelity check: PASS** — with the 6 `alarms` arrays stripped back off,
 the output compares identical to the live export's `FLOWIN3_AOI` object.
 
 **Live verification passed in full (Doug, 2026-09-15):** imported with
-`MergeOverwrite` overwriting in place; landed on the existing `FLOWIN3_AOI`
+`Overwrite`, overwriting in place; landed on the existing `FLOWIN3_AOI`
 definition; all 6 alarmed members present; **priorities confirmed correct
 per the split above**; real instances show the alarms as *inherited* with
 pre-existing overrides intact; a forced High bit went **Active at Priority
@@ -3494,7 +3495,7 @@ Medium** and cleared.
 
 **That last step is the one that mattered.** Checking both levels on a real
 gateway — rather than only confirming the JSON was written correctly — is
-what actually proves a per-member priority survives `MergeOverwrite` and
+what actually proves a per-member priority survives the import and
 propagates to instances. A correct file would have looked identical at rest
 while still collapsing to a single priority on import; forcing a Medium bit
 and seeing it report Medium is the only way that distinction shows up.
@@ -3544,7 +3545,7 @@ with the 2 `alarms` arrays stripped back off, the output compares identical
 to the live export's `FLOWVLV2_AOI` object.
 
 **Live verification passed in full (Doug, 2026-09-15):** imported with
-`MergeOverwrite` overwriting in place; **landed on `FLOWVLV2_AOI` with no
+`Overwrite`, overwriting in place; **landed on `FLOWVLV2_AOI` with no
 orphan created** under the L5X name; both alarmed members present at High;
 real instances show the alarms as *inherited* with pre-existing overrides
 intact; `FAIL_ACT_alm` and `FAIL_DEACT_alm` each forced independently, both
@@ -4553,7 +4554,8 @@ pass (12 existing, 4 new).
 **Status:** Implemented 2026-12-25 as `generate_ignition_eng_limits.py`
 (quick help: `generate_ignition_eng_limits - help.md`). Doug imported its
 output on a real job: one tag first, then the full set of 44 instances with
-`MergeOverwrite`. Parameters kept, units filled, limits correct, no errors.
+`Overwrite` (corrected 2026-12-26, per Doug; first recorded as
+`MergeOverwrite`). Parameters kept, units filled, limits correct, no errors.
 
 ### Purpose
 
@@ -4598,7 +4600,11 @@ is unchanged.
 
 ---
 
-*Last updated: December 25, 2026 — added TASK_019 (engineering limits and
+*Last updated: December 26, 2026 — collision policy corrected to
+`Overwrite` in TASK_005, TASK_010, TASK_012 and TASK_019, per Doug: he has
+never used `MergeOverwrite`. Any earlier update note below that says he
+imported with `MergeOverwrite` is wrong on that point; those notes are left as
+written. Prior update, December 25, 2026 — added TASK_019 (engineering limits and
 blank units on existing tag instances) and a pointer to it from TASK_005's
 `EngUnit` note. Prior update, November 29, 2026 — added TASK_018 (report-only list of
 unused Perspective views on the main Ignition development gateway; the

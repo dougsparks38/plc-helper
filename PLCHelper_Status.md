@@ -33,6 +33,8 @@ file is for PLCHelper itself: the tool, not any one job's use of it.*
    see the breakdown immediately below. Doug deliberately deferred testing
    after `FLOWVLV_AOI` in order to keep building, so "built" and "verified"
    are now different counts and must not be collapsed.)*
+   - *Correction (2026-12-26, per Doug): the imports below used `Overwrite`.
+     They were first recorded as `MergeOverwrite`, which he has never used.*
    - **Where each of the 8 types stands (2026-09-15). All 7 alarm-carrying
      types are BUILT; nothing is unstarted. What remains is testing, on 3.**
      - **Live-verified (4):** `ALARM_AOI` (pilot), `CONSPD4_AOI`,
@@ -131,7 +133,7 @@ file is for PLCHelper itself: the tool, not any one job's use of it.*
      with **no orphan created** — the hazard was real and was navigated
      correctly.
    - **Doug's full live pass, all steps passed (2026-09-15):**
-     `MergeOverwrite` overwriting in place; landed on `FLOWVLV2_AOI` with no
+     `Overwrite`, overwriting in place; landed on `FLOWVLV2_AOI` with no
      orphan under the L5X name; both alarmed members present at High; real
      instances show the alarms as **inherited** with pre-existing overrides
      intact; `FAIL_ACT_alm` and `FAIL_DEACT_alm` each forced independently,
@@ -164,10 +166,10 @@ file is for PLCHelper itself: the tool, not any one job's use of it.*
      at *each* level: a High member went **Active at Priority High** and
      cleared, and a Medium member went **Active at Priority Medium** and
      cleared. That second check is the one that actually proves per-member
-     priority survives `MergeOverwrite` and propagates to instances — a
+     priority survives the import and propagates to instances — a
      correct JSON file alone would not have shown it.
    - **Doug's full live pass, all steps passed (2026-09-15):**
-     `MergeOverwrite` overwriting in place; landed on the existing
+     `Overwrite`, overwriting in place; landed on the existing
      `FLOWIN3_AOI` definition; all 6 alarmed members present; priorities
      correct per the split above; real instances show the alarms as
      **inherited** with pre-existing overrides intact; both a High and a
@@ -196,7 +198,7 @@ file is for PLCHelper itself: the tool, not any one job's use of it.*
      `UnACK_Alm` skipped. Built surgically from the live export and
      fidelity-checked to differ by exactly the 3 new `alarms` arrays.
    - **Doug's live verification pass, all steps passed (2026-09-15):**
-     imported with `MergeOverwrite` overwriting in place (no rename, no
+     imported with `Overwrite`, overwriting in place (no rename, no
      `zz delete`); landed on the existing `CONSPD2_AOI` definition with no
      orphan created under the L5X name; exactly 3 alarmed members confirmed
      with `UnACK_Alm` carrying none; spot-checked real instances show the
@@ -503,7 +505,11 @@ later, on Doug's cue, per his stated preference.*
 
 ---
 
-*Last updated: September 15, 2026 (10th) — `MODVLV` built, the **7th and
+*Last updated: December 26, 2026 — collision policy corrected to `Overwrite`
+in the TASK_012 records, per Doug: he has never used `MergeOverwrite`. Earlier
+update notes below that say `MergeOverwrite` are wrong on that point and are
+left as written.
+Prior update, September 15, 2026 (10th) — `MODVLV` built, the **7th and
 final type**. Every alarm-carrying type in TASK_012's list now has a
 deliverable and **nothing is unstarted**; what remains is 3 Designer
 imports, not more building. 4 alarms at uniform `High`, zero blank `notes`,

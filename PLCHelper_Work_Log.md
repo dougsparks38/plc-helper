@@ -3,6 +3,15 @@
 
 ---
 
+### 2026-12-26 — no job number — remaining MergeOverwrite mentions corrected to Overwrite
+- **Work done:** Import instructions now say `Overwrite` in `generate_ignition_udt.py` (printed text), `csv_to_ignition_opc_tags - help.md`, `PLCHelper_Tasks.md` (TASK_005, TASK_010, TASK_012, TASK_019), and in comments in `generate_ignition_eng_limits.py` and `fix_alarm_tags.py`. Records in `PLCHelper_Tasks.md` and `PLCHelper_Status.md` of Doug importing with `MergeOverwrite` corrected with dated notes. One line added to the `ignition-designer-import` skill so its UDT definition section matches. No script behavior changed; `py_compile` passes. Finished.
+- **What failed / what fixed it:** nothing failed. Older entries in this log that say `MergeOverwrite` was used or proposed are superseded by this one and left as written.
+- **Decisions:** Doug's: correct the records to `Overwrite`, the only policy he has used.
+- **Learned:** where an instruction relied on `MergeOverwrite` to keep something the file leaves out, the file must carry it under `Overwrite`.
+- **Open / follow-up:** none.
+- **Billing note:** tool work.
+- **Source:** PLCHelper dispatch from the Assistant session, 2026-12-26.
+
 ### 2026-12-26 — no job number — ignition-designer-import skill: collision policy corrected to Overwrite
 - **Work done:** Updated the skill (`SKILL.md`, `references/engineering-limits-and-units.md`, `references/udt-import-replace-and-overrides.md`, `CHANGELOG.md`) and `generate_ignition_eng_limits - help.md`: tag instances are imported with `Overwrite`, written complete from a fresh export. The `MergeOverwrite` advice for replacing a UDT definition is kept but marked documentation only, to be raised with Doug first. Finished.
 - **What failed / what fixed it:** the 2026-12-25 entry below is wrong about the policy. Both the failed partial import and the good complete imports used `Overwrite`; the blanked parameters are consistent with `Overwrite` replacing a tag with only what the file holds.

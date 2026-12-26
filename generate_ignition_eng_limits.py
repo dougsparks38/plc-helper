@@ -18,11 +18,11 @@ Each instance is written COMPLETE, exactly as it is in the tag export
 engLow and engHigh changed on the targeted members. With --fill-units, a blank
 EngUnit parameter is also set from the units in the rung comment; an EngUnit
 that already has a value is never changed. Do not cut this down to a
-partial instance and rely on MergeOverwrite: on 2026-12-25 a file without the
-"parameters" block blanked Description, DeviceName and EngUnit on import and
-put the members in Error.
+partial instance: on 2026-12-25 a file without the "parameters" block,
+imported with Overwrite, blanked Description, DeviceName and EngUnit and put
+the members in Error.
 
-Import with the exported folder itself selected in the Tag Browser; an import
+Import with Collision Policy Overwrite and the exported folder itself selected in the Tag Browser; an import
 file cannot choose its own destination folder. Use --only to write one tag for
 a first test.
 

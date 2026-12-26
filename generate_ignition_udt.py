@@ -1482,8 +1482,11 @@ def main():
                   f"still fires but notifies nobody, silently.")
             print(f"  *** These alarms land on the DEFINITION, so every "
                   f"existing instance inherits them on import. Import with")
-            print(f"      Collision Policy MergeOverwrite -- see the "
-                  f"ignition-designer-import skill.")
+            print(f"      Collision Policy Overwrite. Overwrite deletes any "
+                  f"definition member missing from the file: export the live")
+            print(f"      definition first and check that this file holds "
+                  f"every member it has -- see the ignition-designer-import "
+                  f"skill.")
 
     if historized and not history_context.get("historyProvider"):
         print()
