@@ -88,6 +88,11 @@ same operation with different cleanup. Rename's real and only advantages
 are recoverability (the old definition is still there to diff or roll
 back to) and that it is reversible mid-session; delete is not.
 
+> **Note (2026-12-26, from Doug).** He has only ever used `Overwrite` and has
+> never used `MergeOverwrite`. The `MergeOverwrite` advice below is from
+> documentation only and is untried by him. Raise it with him first, and
+> explain it, before proposing it for anything.
+
 **Preferred procedure — replace in place, never delete or rename
 first.** Import the new JSON straight over the existing definition of the
 same name and set **Collision Policy = `MergeOverwrite`**, documented as
@@ -251,20 +256,19 @@ this is what it looks like.
 1. Strip the per-instance `tags` array from the import file (or emit it
    empty). A `UdtInstance` object with just `name` / `tagType` / `typeId`
    / `parameters` is legal and imports cleanly on definition defaults.
-2. Re-import. Use **`MergeOverwrite`**, not `Overwrite`, whenever the
-   existing instances may carry parameter overrides the generated file
-   does not mention — `Overwrite` is a complete overwrite of the tag and
-   will drop them, and a generated blank `Description` will overwrite a
-   hand-typed one under either policy.
+2. Re-import with **`Overwrite`** (changed 2026-12-26; this step used to say
+   `MergeOverwrite`). `Overwrite` is a complete overwrite of the tag and
+   will drop any parameter override the file does not mention, so if the
+   instances already exist, write each one complete from a fresh export
+   first. A generated blank `Description` will overwrite a hand-typed one.
 3. Only if members genuinely need to exist on the instances, fix the
    **definition** (TASK_004 side) — never the instance file.
 
-> **Correction (2026-12-25) to steps 1 and 2.** Step 1 is safe only when the
-> member entries are bare stubs; an entry with alarms, limits or any other
-> setting is a real override and must stay in the file. Step 2 implies
-> `MergeOverwrite` protects parameters the file does not mention. Do not rely
-> on that: a partial-instance import blanked the parameters of live instances
-> on 2026-12-25 (collision policy used: not known). For instances that already
+> **Correction (2026-12-25, updated 2026-12-26) to steps 1 and 2.** Step 1 is
+> safe only when the member entries are bare stubs; an entry with alarms,
+> limits or any other setting is a real override and must stay in the file.
+> For step 2: a partial-instance import under `Overwrite` blanked the
+> parameters of live instances on 2026-12-25. For instances that already
 > exist, write each one complete from a fresh export and test one tag first.
 > Detail: `engineering-limits-and-units.md`, "Why each instance is written
 > complete".

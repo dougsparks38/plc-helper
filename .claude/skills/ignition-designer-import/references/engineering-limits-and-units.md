@@ -39,7 +39,7 @@ a definition change reaches every instance, and each device has its own range.
 2. Build a one-tag test file with `--only <TAG>`. Pick a tag whose brief loss
    would not matter, because the system may be live.
 3. Doug imports it with the exported folder itself selected in the Tag Browser
-   (Import Tags > Direct), then checks the parameters, the member quality and
+   (Import Tags > Direct, Collision Policy `Overwrite`), then checks the parameters, the member quality and
    the limits.
 4. Only after that passes, build and import the full file. If units are being
    filled, use `--fill-units` on both files.
@@ -58,18 +58,20 @@ came in **blank** and their members went to Error (the members' OPC item paths
 are built from `{DeviceName}`). The system was live, and Doug had to restore
 from the original export.
 
-**The collision policy used on that failed import is not known.** So this does
-not prove that `MergeOverwrite` itself blanks parameters. It does show that a
-partial instance is not safe to hand over: the outcome then depends on the
-policy picked and on merge behavior the docs do not spell out for UDT
-instances.
+That import used **`Overwrite`**, the only policy Doug uses. The blanked
+parameters are consistent with `Overwrite` replacing a tag with only what the
+file holds, so a partial instance is not safe to hand over.
 
 The rebuilt file carries every instance exactly as exported (parameters, all
 member entries, alarms, other overrides) with only the intended values changed.
-Doug imported it with `MergeOverwrite` on 2026-12-25: parameters kept, units
-filled, limits correct, no errors. Because the file holds everything the export
-held, it should give the same result under `Overwrite`; that has not been
-tested.
+Doug imported it with `Overwrite` on 2026-12-25, one tag and then the full set:
+parameters kept, units filled, limits correct, no errors. Complete instances
+under `Overwrite` are the proven combination. Never tell Doug to choose
+`MergeOverwrite` here.
+
+> **Correction (2026-12-26, from Doug).** This section first said the policy on
+> the failed import was not known and that the good import used
+> `MergeOverwrite`. Both were wrong: he has only ever used `Overwrite`.
 
 ## A 0/0 range
 

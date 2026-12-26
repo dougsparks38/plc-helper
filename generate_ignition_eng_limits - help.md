@@ -23,7 +23,7 @@ python generate_ignition_eng_limits.py --l5x "<program.L5X>" --tags "<tag export
 ## Import
 
 Select the exported folder itself in the Tag Browser > Import Tags > Direct,
-Collision Policy `MergeOverwrite` (the policy proven on 2026-12-25).
+Collision Policy `Overwrite` (the policy proven on 2026-12-25).
 
 ## Printout
 

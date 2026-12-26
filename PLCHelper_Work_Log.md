@@ -3,6 +3,15 @@
 
 ---
 
+### 2026-12-26 — no job number — ignition-designer-import skill: collision policy corrected to Overwrite
+- **Work done:** Updated the skill (`SKILL.md`, `references/engineering-limits-and-units.md`, `references/udt-import-replace-and-overrides.md`, `CHANGELOG.md`) and `generate_ignition_eng_limits - help.md`: tag instances are imported with `Overwrite`, written complete from a fresh export. The `MergeOverwrite` advice for replacing a UDT definition is kept but marked documentation only, to be raised with Doug first. Finished.
+- **What failed / what fixed it:** the 2026-12-25 entry below is wrong about the policy. Both the failed partial import and the good complete imports used `Overwrite`; the blanked parameters are consistent with `Overwrite` replacing a tag with only what the file holds.
+- **Decisions:** Doug's: he only uses `Overwrite` and has never used `MergeOverwrite`.
+- **Learned:** complete instances under `Overwrite` are the proven combination.
+- **Open / follow-up:** `PLCHelper_Tasks.md`, `PLCHelper_Status.md` and some script text still name `MergeOverwrite`; not changed here, reported to the Assistant session.
+- **Billing note:** tool work.
+- **Source:** PLCHelper dispatch from the Assistant session, 2026-12-26.
+
 ### 2026-12-25 — no job number — TASK_019 built: engineering limits and blank units on existing Ignition tag instances
 - **Work done:** Built `generate_ignition_eng_limits.py` and its quick-help file. It reads a tag export and a program L5X and writes an import file that sets `engLow` / `engHigh` on the set point members of each `LEVELIN3_AOI` and `FLOWIN3_AOI` instance, and with `--fill-units` fills a blank `EngUnit` from the rung comment. Used on a real job: 44 instances, 160 members, 11 units filled; checked by a separate script, then imported by Doug with no errors. Added TASK_019 to `PLCHelper_Tasks.md` with a pointer from TASK_005. Updated the `ignition-designer-import` skill (new reference `engineering-limits-and-units.md`, two new sections, corrected partial-instance advice, wider description). Finished.
 - **What failed / what fixed it:** the first import file held only the targeted members, relying on the documented `MergeOverwrite` wording that missing properties are kept. On import, the instances' Description, DeviceName and EngUnit came in blank and the members went to Error; Doug restored the tags from the original export. Fixed by writing every instance complete, exactly as exported, with only the intended values changed. A one-tag file passed first, then the full file. The collision policy used on the failed import is not known; the passing full import used `MergeOverwrite`.

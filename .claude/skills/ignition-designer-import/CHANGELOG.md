@@ -2,6 +2,14 @@
 
 Change history for `PLCHelper\.claude\skills\ignition-designer-import\SKILL.md`. Not loaded with the skill.
 
+## 2026-12-26 — Collision policy corrected: Doug only uses Overwrite
+
+- Corrected: both 2026-12-25 imports (the bad partial-instance file and the good complete-instance files) used `Overwrite`. The entry below, which says the good import used `MergeOverwrite` and the failed one's policy is not known, is wrong.
+- Tag instances (limits and units, TASK_019, and the TASK_005 override-error fix): the instruction is now `Overwrite` with complete instances from a fresh export; never `MergeOverwrite`. Changed in SKILL.md, both references and `generate_ignition_eng_limits - help.md`.
+- UDT definition replacement: documented facts kept, now marked as documentation only and untried by Doug; `MergeOverwrite` must be raised with him and explained before it is proposed. The warning that `Overwrite` deletes members missing from the file stays.
+- Description unchanged.
+- Why: Doug, 2026-12-26: "I never use any method except overwrite I have never done merge overwrite".
+
 ## 2026-12-25 — Engineering limits and units on existing instances; partial-instance advice corrected
 
 - New reference `references/engineering-limits-and-units.md` and a short SKILL.md section: how to set `engLow` / `engHigh` and blank `EngUnit` on existing tag instances with `generate_ignition_eng_limits.py` (TASK_019), with the source per AOI type.
