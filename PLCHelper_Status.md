@@ -29,31 +29,25 @@ file is for PLCHelper itself: the tool, not any one job's use of it.*
 
 2. 🔄 **TASK_012 — Embed Ignition alarm definitions into generated UDT
    definitions** *(raised 2026-09-15; Rule 16 design gate cleared the same
-   day. **4 LIVE-VERIFIED, 2 BUILT-NOT-TESTED, 1 unstarted, 1 excluded** —
-   see the breakdown immediately below. Doug deliberately deferred testing
-   after `FLOWVLV_AOI` in order to keep building, so "built" and "verified"
-   are now different counts and must not be collapsed.)*
+   day. **All 7 alarm-carrying types built and imported, 1 excluded; nothing
+   left to import** (confirmed by Doug, 2026-12-26) — see the breakdown
+   immediately below.)*
    - *Correction (2026-12-26, per Doug): the imports below used `Overwrite`.
      They were first recorded as `MergeOverwrite`, which he has never used.*
-   - **Where each of the 8 types stands (2026-09-15). All 7 alarm-carrying
-     types are BUILT; nothing is unstarted. What remains is testing, on 3.**
+   - **Where each of the 8 types stands (updated 2026-12-26). All 7
+     alarm-carrying types are built and imported. Nothing is left to import.**
      - **Live-verified (4):** `ALARM_AOI` (pilot), `CONSPD4_AOI`,
        `FLOWIN3_AOI`, `FLOWVLV_AOI` — imported by Doug, confirmed firing and
        clearing on real instances.
-     - **Built, NOT tested (3):** `LEVELIN3_AOI`, `VARSPD2_AOI`, `MODVLV` —
-       files delivered and fidelity-checked, but nothing has been imported.
-       Per Rule 5 none is done.
+     - **Imported (3):** `LEVELIN3_AOI`, `VARSPD2_AOI` (Ignition name
+       `VARSPD_AOI`), `MODVLV` — confirmed imported by Doug, stated
+       2026-12-26.
      - **Excluded (1):** `INTERLOCK_AOI` — 0 alarm members.
-
-     ⚠ **The task is NOT complete at 7/7 built.** Rule 5 is satisfied for 4
-     types, not 7. Handy physical cue: in the BlueSky folder the four
-     imported deliverables are renamed `zz delete ...` and the three pending
-     ones are not, so the folder itself shows what is left to test.
    - **`MODVLV` built 2026-09-15 — 7th and FINAL type.** Deliverable:
      `BlueSky/MODVLV UDT definition with alarms 2026-09-15.json`. 4 alarms
      at uniform `High`, zero blank `notes`, no `UnACK_Alm`, no name
      mismatch, all Boolean. Fidelity-checked to differ by exactly the 4 new
-     `alarms` arrays. Not done per Rule 5.
+     `alarms` arrays. Confirmed imported by Doug, stated 2026-12-26.
    - **`MODVLV` is the only native Rockwell UDT in the set** — TASK_008
      `--datatype` path, not the AOI path. Its long-standing "needs zero
      extra code" assessment was **re-verified rather than trusted**: exactly
@@ -65,12 +59,11 @@ file is for PLCHelper itself: the tool, not any one job's use of it.*
      this is **not** flagged as a mismatch and no missing-member list was
      generated — omissions are deliberate and that call is Doug's. All 4
      alarm members exist on both sides, so the build was unaffected.
-   - **`VARSPD2_AOI` built 2026-09-15 — 6th type, awaiting Doug's live
-     test.** Deliverable: `BlueSky/VARSPD_AOI UDT definition with alarms
+   - **`VARSPD2_AOI` built 2026-09-15 — 6th type, imported.** Deliverable: `BlueSky/VARSPD_AOI UDT definition with alarms
      2026-09-15.json`. 7 matched the naming rule, `UnACK_Alm` excluded
      (third type to exercise the table), 6 configured at **uniform `High`**,
      all Boolean. Fidelity-checked to differ by exactly the 6 new `alarms`
-     arrays. Not done per Rule 5.
+     arrays. Confirmed imported by Doug, stated 2026-12-26.
    - **⚠ Name mismatch — target is `VARSPD_AOI`, not `VARSPD2_AOI`.** Third
      and last known instance of the pattern. Verified by count (L5X 102
      parameters = Ignition 102 members) rather than assumed, even though the
@@ -88,13 +81,13 @@ file is for PLCHelper itself: the tool, not any one job's use of it.*
      adding the Descriptions once in Studio 5000 fixes every type that uses
      them at once and flows into every future regeneration. Stronger
      argument for the source fix than any single type made alone.
-   - **`LEVELIN3_AOI` built 2026-09-15 — 5th type, awaiting Doug's live
-     test. Largest type in the job:** 90 members, 8 real alarms. Deliverable:
+   - **`LEVELIN3_AOI` built 2026-09-15 — 5th type, imported.
+     Largest type in the job:** 90 members, 8 real alarms. Deliverable:
      `BlueSky/LEVELIN3_AOI UDT definition with alarms 2026-09-15.json`.
      Names verified matching (L5X 90 parameters = Ignition 90 members) — no
      mismatch on this type. Zero blank `notes` among the 8, all Boolean.
-     Fidelity-checked to differ by exactly the 8 new `alarms` arrays. Not
-     done per Rule 5.
+     Fidelity-checked to differ by exactly the 8 new `alarms` arrays.
+     Confirmed imported by Doug, stated 2026-12-26.
    - **`UnACK_Alm` excluded — second type to exercise the standing table**
      after `CONSPD4_AOI`. 9 members matched the naming rule, 1 skipped, 8
      configured. It is kept as a normal tag. It also has no
@@ -141,7 +134,7 @@ file is for PLCHelper itself: the tool, not any one job's use of it.*
    - **Name mismatches are the norm, not the exception:** 2 of the 4 types
      built so far had one (`CONSPD4_AOI` → `CONSPD2_AOI`, `FLOWVLV_AOI` →
      `FLOWVLV2_AOI`). `VARSPD2_AOI` → `VARSPD_AOI` is the third known pair
-     and is still unbuilt — check the Ignition name before building it.
+     and is built and imported.
    - **"deactuate" preserved verbatim.** `FAIL_DEACT_alm`'s description
      reads "Fail to deactuate alarm" — not a standard word, carried across
      unchanged rather than silently corrected to "deactivate". Same
@@ -245,20 +238,17 @@ file is for PLCHelper itself: the tool, not any one job's use of it.*
      to fill it. The alarm still fires; only the notification email body is
      empty. Three options written up in `PLCHelper_Tasks.md` TASK_012 —
      Doug picks one.
-   - **Remaining: no building left — 3 Designer imports.** `LEVELIN3_AOI`,
-     `VARSPD2_AOI` and `MODVLV` each need Doug's import + live-fire pass
-     before Rule 5 is satisfied. `LEVELIN3_AOI` uses a per-member priority
-     split, so its test must force a bit at **both** High and Medium; the
-     other two are uniform High.
+   - **Remaining: no building and no imports left** (Doug, 2026-12-26).
+     `LEVELIN3_AOI` uses a per-member priority split; `VARSPD2_AOI` and
+     `MODVLV` are uniform High.
    - **Why the Rule 16 priority gate is not ceremony — the record across
      five types:** flat High, flat High, per-member split, flat High,
      per-member split — and the two splits **disagree with each other** on
      shared member names. There is no inferable pattern, so priority must be
      asked every time rather than carried forward.
-     `LEVELIN3_AOI` and `VARSPD2_AOI` also carry `UnACK_Alm` and will
-     exercise the same exclusion `CONSPD4_AOI` just did. `MODVLV` is
-     assessed as needing zero extra code (native-UDT path, shared member
-     builder) but was not built.
+     `LEVELIN3_AOI` and `VARSPD2_AOI` also carry `UnACK_Alm` and used the
+     same exclusion as `CONSPD4_AOI`. `MODVLV` needed zero extra code
+     (native-UDT path, shared member builder).
 
    - Background (unchanged from when this was raised): the goal is a
      definition-level alarm so all instances inherit it, per Inductive
@@ -505,7 +495,11 @@ later, on Doug's cue, per his stated preference.*
 
 ---
 
-*Last updated: December 26, 2026 — collision policy corrected to `Overwrite`
+*Last updated: December 26, 2026 (2nd) — TASK_012: `LEVELIN3_AOI`,
+`VARSPD2_AOI` and `MODVLV` alarm definitions confirmed imported by Doug,
+stated 2026-12-26; nothing left to import. Earlier update notes below that
+show them as awaiting import or test are superseded.
+Prior update, December 26, 2026 — collision policy corrected to `Overwrite`
 in the TASK_012 records, per Doug: he has never used `MergeOverwrite`. Earlier
 update notes below that say `MergeOverwrite` are wrong on that point and are
 left as written.

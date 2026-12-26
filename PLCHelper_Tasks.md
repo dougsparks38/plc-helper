@@ -43,7 +43,7 @@ once the spec is solid.
 | TASK_009 | Audit Ignition alarm tag configuration for formatting problems | Implemented, patched, and re-run (all 9 rules live) | Given an export of one site's alarm tags (Weston first), check every alarm against 9 correctness rules (pipeline validity, blank email overrides, enabled, folder-based priority match, tagGroup, name/displayPath consistency, historian config) and produce an alphabetized report of problems — read-only, no fixes. Unblocked 2026-09-09: root cause confirmed for `AlmLIT107_HiHi_Alm` (CS0175981) via Andrew's actual received email plus a cross-site comparison across 921 alarms / 8 sites. Implemented same day as `audit_alarm_tags.py`; first run flagged all 143 Weston tags with 356 problems under the original 8-rule/looser-priority version. Rules 5 and 9 were then tightened going through those findings with Doug line by line, and the script was patched and re-run the same day: **143 tags, 0 OK, 367 problems** (+1 priority override, +10 historian config). |
 | TASK_010 | Fix flagged Ignition alarm tag configuration problems | Implemented | The companion tool to TASK_009 — applies the corrections the audit flags, for rules 2–9 only (rule 1 `notes` is never auto-fixed, only flagged for Doug). Implemented 2026-09-09 as `fix_alarm_tags.py`; it emits a brand-new corrected export JSON and never writes to its input. Correctness is not restated — it `import`s `audit_alarm_tags` and uses that module's own tables, so the two tools cannot disagree about what "correct" means. First real run on Weston: **143 tags, 367 fields changed** (matching the audit's 367 problems exactly), and re-auditing the corrected output reports **0 problems / 143 OK**. ⚠ Import the output with Collision Policy **`Overwrite`**, not `MergeOverwrite` — rule 9 works by *removing* keys, and MergeOverwrite treats a missing key as "leave alone." Each site's pipelines are still verified independently: an unconfirmed site leaves `activePipeline` untouched rather than guessing. |
 | TASK_011 | Suggest existing AOIs for a described control need | Idea (documentation feature, not a tool) | When someone describes needing an AOI for a new piece of equipment, check whether an existing supported AOI already covers it. Resolved 2026-09-11 as a written **Broader use case** note per AOI in `PLCHelper_Reference.md`, matched by human judgment — no matching engine, no new script. Only `CONSPD4_AOI` has a note so far. |
-| TASK_012 | Embed Ignition alarm definitions into generated UDT definitions | **Capability Implemented; `ALARM_AOI` pilot file built, NOT yet live-verified** | Emit an `alarms` array on the alarm-bit member(s) of a UDT **definition**, so every existing instance inherits a working alarm with zero per-instance work (confirmed by Inductive Automation's "Alarms in UDTs"). Alarm members are exactly the historization rule's alarm case (`_alm`/`_alarm` suffix, or the bare word) — alarm *controls* (`_alm_dis`/`_alm_ack`/`_alm_res`) never qualify. Every config value is a Doug-confirmed site convention, never invented: `Equality` against `1.0`, `priority: "High"`, `activePipeline: "BlueSky"` (site-specific, overridable via `--alarm-pipeline`), `notes` from the member's verbatim L5X Description, `displayPath` omitted. New `ALARM_DEFINITION_EXCLUSIONS` table keeps a member as a normal tag but withholds its alarm (`UnACK_Alm` on `CONSPD4_AOI`/`LEVELIN3_AOI`/`VARSPD2_AOI`, added ahead of need) — deliberately distinct from `MEMBER_EXCLUSIONS`, which deletes the member outright. `--alarms` is opt-in; without it output is byte-identical to the pre-change script. Also fixed a latent bug — `alarms` was missing from `OPTIONAL_MEMBER_KEYS`, which would have stamped one reference member's alarm onto every generated member. |
+| TASK_012 | Embed Ignition alarm definitions into generated UDT definitions | **Implemented; all 7 alarm-carrying types built and imported (confirmed by Doug, 2026-12-26)** | Emit an `alarms` array on the alarm-bit member(s) of a UDT **definition**, so every existing instance inherits a working alarm with zero per-instance work (confirmed by Inductive Automation's "Alarms in UDTs"). Alarm members are exactly the historization rule's alarm case (`_alm`/`_alarm` suffix, or the bare word) — alarm *controls* (`_alm_dis`/`_alm_ack`/`_alm_res`) never qualify. Every config value is a Doug-confirmed site convention, never invented: `Equality` against `1.0`, `priority: "High"`, `activePipeline: "BlueSky"` (site-specific, overridable via `--alarm-pipeline`), `notes` from the member's verbatim L5X Description, `displayPath` omitted. New `ALARM_DEFINITION_EXCLUSIONS` table keeps a member as a normal tag but withholds its alarm (`UnACK_Alm` on `CONSPD4_AOI`/`LEVELIN3_AOI`/`VARSPD2_AOI`, added ahead of need) — deliberately distinct from `MEMBER_EXCLUSIONS`, which deletes the member outright. `--alarms` is opt-in; without it output is byte-identical to the pre-change script. Also fixed a latent bug — `alarms` was missing from `OPTIONAL_MEMBER_KEYS`, which would have stamped one reference member's alarm onto every generated member. |
 | TASK_013 | Extract an equipment's IO points from a job's IO list into its Device Index | Implemented (manual by design — scripting not planned) | Given an equipment ID (e.g. `BL-1`), find its rows in the job's coworker-maintained IO list and append one row per IO point to that job's own Tags/Device index, following that job's column convention — re-derived from the Device Index's existing rows every time, never hardcoded across jobs. Tag names/descriptions are **always transcribed verbatim** (standing rule); any naming fix happens later, by Doug, in the PLC program. First run 2026-09-24: Blue Sky BL-1, 6 points. |
 | TASK_014 | Bind existing Ignition memory tags to PLC addresses from a vendor comms-list PDF | Implemented (2026-10-19); Ignition import **not yet validated** | Two scripts with a reviewable CSV between them. `pdf_comms_list_to_csv.py` reads vendor "data communication list" PDFs into one tag-map CSV (rows rebuilt from word positions, never matched by order; a section whose counts or table-cell order disagree is stopped and reported). `csv_to_ignition_opc_tags.py` turns the reviewed CSV plus the existing tag export plus one hand-bound sample tag into a new import JSON with each listed tag bound as a plain OPC atomic tag. |
 | TASK_015 | Scheduled daily CSV export of tag history from an Ignition Edge gateway | Idea | An hourly Gateway Event Scheduled script calls a Project Library script that queries the Edge historian for a tag list and writes one CSV per calendar day (7-day catch-up, already-written days skipped, never overwrites, `last_run.txt` status file, `TEST_MODE` staged test). Built and run on one job, then removed; method and lessons recorded so it can be rebuilt. Job-specific files are local-only in `Local_Only\Edge_History_Export\`. |
@@ -3059,8 +3059,8 @@ situation."
 
 **Status:** **Capability implemented.**
 
-**All 7 types are BUILT as of 2026-09-15. Nothing is unstarted.** What
-remains is testing, on 3 of them.
+**All 7 types are built and imported. Nothing is left to import** (confirmed
+by Doug, stated 2026-12-26).
 
 *Correction (2026-12-26, per Doug): every import recorded in this task used
 `Overwrite`. This section first said `MergeOverwrite`, which he has never
@@ -3068,14 +3068,9 @@ used; the text below is corrected.*
 
 - **LIVE-VERIFIED (4):** `ALARM_AOI` (pilot), `CONSPD4_AOI`, `FLOWIN3_AOI`,
   `FLOWVLV_AOI` — imported by Doug and confirmed firing and clearing.
-- **BUILT, NOT YET TESTED (3):** `LEVELIN3_AOI`, `VARSPD2_AOI`, `MODVLV` —
-  Doug deliberately deferred testing to keep building; per Rule 5 none is
-  done.
+- **IMPORTED (3):** `LEVELIN3_AOI`, `VARSPD2_AOI` (Ignition name
+  `VARSPD_AOI`), `MODVLV` — confirmed imported by Doug, stated 2026-12-26.
 - **Excluded (1):** `INTERLOCK_AOI` — 0 alarm members.
-
-⚠ **"Built" and "verified" are different counts and will stay that way
-until Doug runs the three deferred imports.** Do not collapse them. The task
-is **not** complete at 7/7 built — Rule 5 is satisfied for 4 types, not 7.
 
 ⚠ One open capability gap, raised by `FLOWIN3_AOI` and not yet fixed: the
 generator cannot express a **per-member** priority — see the section below
@@ -3093,9 +3088,6 @@ gateway pipeline gap.
 `CONSPD4_AOI` was built and live-verified the same day — Doug imported it
 with `Overwrite` and every check passed, including a forced bit going
 Active/High and clearing. Details in the `CONSPD4_AOI` section below.
-
-Rule 5 is therefore satisfied for both types built so far. The remaining 5
-are unstarted, not pending verification.
 
 ### Purpose
 
@@ -3558,7 +3550,7 @@ whether copying the live definition's own `name` field is sufficient
 protection. It is. That is now a proven pattern for `VARSPD2_AOI` →
 `VARSPD_AOI`, the one remaining known mismatch.
 
-### `LEVELIN3_AOI` — 5th type built (2026-09-15), awaiting live test
+### `LEVELIN3_AOI` — 5th type built (2026-09-15), imported
 
 **Deliverable:** `BlueSky/LEVELIN3_AOI UDT definition with alarms
 2026-09-15.json`. **Largest type in the job** — 90 members, 8 real alarms.
@@ -3616,9 +3608,9 @@ so its absence here is a decision, not an oversight.
 arrays stripped back off, the output compares identical to the live export's
 `LEVELIN3_AOI` object.
 
-Not done per Rule 5 — awaiting Doug's Designer import and live-fire test.
+Confirmed imported by Doug, stated 2026-12-26.
 
-### `VARSPD2_AOI` — 6th type built (2026-09-15), awaiting live test
+### `VARSPD2_AOI` — 6th type built (2026-09-15), imported
 
 **Deliverable:** `BlueSky/VARSPD_AOI UDT definition with alarms
 2026-09-15.json`.
@@ -3644,7 +3636,8 @@ exercise it, after `CONSPD4_AOI` and `LEVELIN3_AOI`.
 
 **Uniform `High`, no split** (Doug, 2026-09-15). All Boolean. Built
 surgically; **fidelity check: PASS** — differs from the live export by
-exactly the 6 new `alarms` arrays.
+exactly the 6 new `alarms` arrays. Confirmed imported by Doug, stated
+2026-12-26.
 
 ### ⚠ Blank `notes` at a new scale — 4 of 6 on `VARSPD2_AOI`
 
@@ -3682,7 +3675,7 @@ verbatim-Description rule — the same judgement already recorded for
 `ALARM_AOI` — but it is a more attractive option at 4 blanks than it was
 at 1.
 
-### `MODVLV` — 7th and final type built (2026-09-15), awaiting live test
+### `MODVLV` — 7th and final type built (2026-09-15), imported
 
 **Deliverable:** `BlueSky/MODVLV UDT definition with alarms 2026-09-15.json`.
 **This completes the build side of the whole type list** — every type in
@@ -3712,7 +3705,7 @@ name mismatch (`MODVLV` both sides), and **zero blank `notes`**:
 
 **Uniform `High`, no split** (Doug, 2026-09-15). All Boolean. **Fidelity
 check: PASS** — differs from the live export by exactly the 4 new `alarms`
-arrays.
+arrays. Confirmed imported by Doug, stated 2026-12-26.
 
 **Member-count note, deliberately not actioned:** the L5X native UDT has 45
 visible members while the Ignition definition has 41. Per the standing hard
@@ -3757,14 +3750,13 @@ constant. Not fixed in this pass — no code change was in scope.
 ### Scope
 
 `ALARM_AOI` (pilot), `CONSPD4_AOI`, `FLOWIN3_AOI` and `FLOWVLV_AOI` are all
-**live-verified** — 4 of 8 types complete, Rule 5 satisfied for each.
-`MODVLV` is assessed and needs no extra code but was not built.
+**live-verified**.
 
-`LEVELIN3_AOI`, `VARSPD2_AOI` and `MODVLV` are **built, awaiting live test**.
-**Nothing is unstarted** — all 7 alarm-carrying types have a deliverable, and
-`MODVLV` needed no extra code exactly as assessed.
+`LEVELIN3_AOI`, `VARSPD2_AOI` and `MODVLV` are **built and imported**
+(confirmed by Doug, stated 2026-12-26). `MODVLV` needed no extra code exactly
+as assessed.
 
-**What remains is 3 Designer imports, not any more building.**
+**Nothing is left to build or import.**
 
 **The priority record so far, which is why the Rule 16 gate is not
 ceremony:** flat High, flat High, per-member split, flat High, per-member
@@ -3774,14 +3766,9 @@ names. Five types, no inferable pattern.
 **Two of the four types built so far had a PLC/Ignition name mismatch**
 (`CONSPD4_AOI` → `CONSPD2_AOI`, `FLOWVLV_AOI` → `FLOWVLV2_AOI`), so this is
 the norm rather than the exception. `VARSPD2_AOI` → `VARSPD_AOI` is the
-third known pair and is still unbuilt — check the Ignition name before
-building it, not after.
+third known pair, built and imported under the Ignition name.
 
-**5 types remain:** `FLOWIN3_AOI`, `FLOWVLV_AOI`, `LEVELIN3_AOI`,
-`VARSPD2_AOI`, and `MODVLV`. `INTERLOCK_AOI` is excluded — it has 0 alarm
-members. Each remaining type needs its own priority answer from Doug before
-it can be built (Rule 16); `LEVELIN3_AOI` and `VARSPD2_AOI` also carry
-`UnACK_Alm` and will exercise the same exclusion.
+`INTERLOCK_AOI` is excluded — it has 0 alarm members.
 
 ---
 
@@ -4600,7 +4587,11 @@ is unchanged.
 
 ---
 
-*Last updated: December 26, 2026 — collision policy corrected to
+*Last updated: December 26, 2026 (2nd) — TASK_012: `LEVELIN3_AOI`,
+`VARSPD2_AOI` and `MODVLV` alarm definitions confirmed imported by Doug,
+stated 2026-12-26; nothing left to import. Earlier update notes below that
+show them as awaiting import or test are superseded. Prior update,
+December 26, 2026 — collision policy corrected to
 `Overwrite` in TASK_005, TASK_010, TASK_012 and TASK_019, per Doug: he has
 never used `MergeOverwrite`. Any earlier update note below that says he
 imported with `MergeOverwrite` is wrong on that point; those notes are left as
