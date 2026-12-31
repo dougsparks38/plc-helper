@@ -662,6 +662,7 @@ TASK_00X actually does. Building/updating the SCADA reference document
 section above is a condensed summary.
 Reviewing data arrays passed between PLCs (Doug's conventions): see `.claude/skills/plc-comms-array-review/SKILL.md`.
 Copying a routine for a sister piece of equipment (B from A): see `.claude/skills/plc-equipment-copy/SKILL.md`.
+Final checks on a program before commissioning (analog channel setup, scaling, zero setpoints, test leftovers): see `.claude/skills/plc-final-checks/SKILL.md`.
 
 ## Equipment abbreviation lookup table
 
