@@ -1,6 +1,6 @@
 ---
 name: plc-final-checks
-description: Doug's final checks on a Studio 5000 (L5X) program before commissioning - analog channels set to 4 to 20 mA, real engineering scaling with alarm limits inside it, setpoints and limits left at 0, and alarms latched off, test bits, AFI rungs or empty placeholder routines left in. Read-only; gives a pass/fail list per check with the exact card, channel or tag and the recommended setting. Use this whenever Doug says "final checks", "pre-commissioning check", "check my I/O configuration", "are the analog channels set right", "are these all 4 to 20", or asks whether a program is ready to download, start up or commission, even if he does not name this skill. For alarm coverage and trip acknowledgment design, use plc-code-quality-audit instead.
+description: Doug's final checks on a Studio 5000 (L5X) program before commissioning - analog channels set to 4 to 20 mA, engineering scaling with alarm limits inside it, setpoints and limits left at 0, alarms latched off, test bits, AFI rungs or placeholder routines left in, and the I/O list compared with the program's alias tags both ways. Read-only; gives a pass/fail list per check with the exact card, channel or tag. Use this whenever Doug says "final checks", "pre-commissioning check", "check my I/O configuration", "are these all 4 to 20", "compare the IO list to the program", "does every I/O point have an alias", "is every I/O tag used", or asks whether a program is ready to download, start up or commission, even if he does not name this skill. For alarm coverage and trip acknowledgment design, use plc-code-quality-audit instead.
 ---
 
 # PLC Final Checks
@@ -16,7 +16,9 @@ form: what to look for, what fails, what to recommend.
 
 ## How to run
 
-1. Work from a fresh full-program L5X export. State its name and export time.
+1. Work from a fresh full-program L5X export and the current I/O list (check E).
+   State the export's name and time. If no I/O list was given, ask for it; run the
+   other checks meanwhile and report E as "not checked".
 2. Run every check below, with a script where possible, so every channel and tag
    is covered and not just a sample.
 3. Change nothing. This skill only reports; Doug decides each fix. Card channel
@@ -99,6 +101,44 @@ each one looks wrong.
 Some may be deliberate. Report them with what they turn off, and let Doug say
 which stay.
 
+### E. I/O list against the program
+
+Each part catches a different mistake, so report E1 to E5 separately:
+
+- **E1. Every point on the list has an alias tag** in the program. Points the list
+  marks as spare need none.
+- **E2. Every one of those aliases is used by logic.** An input must be read and
+  an output must be written. An output that is only read is a fail.
+- **E3. Every I/O alias in the program is on the list.** Aliases to a channel's
+  diagnostics (fault, overrange, underrange) belong to that channel's entry.
+- **E4. No I/O point has more than one alias.** Compare the full address, so a
+  channel's data and its diagnostics are not counted as duplicates.
+- **E5. Each alias points to the rack, slot and point the list shows.**
+
+Also flag logic, including AOI bodies, that uses a card address directly without
+an alias.
+
+Reading the list:
+
+- Layouts differ between jobs. Find the columns from the headers, and skip rows
+  for other PLCs. Open workbooks read-only and run no macros.
+- Match on rack, slot and point first, then compare the names. Names often differ
+  in small ways (a dropped suffix, `RUN` for `RUN_CMD`); that is not a fail. A
+  different device or signal at the same address is an E5 fail.
+- Check that the list's own slot order and point numbering (from 0 or 1) agree
+  with the program's cards before calling a mass of mismatches real.
+
+Deciding whether a tag is used:
+
+- A tag passed to an AOI or a JSR counts as use. Judge read or written by the
+  role of that operand: for an AOI, the parameter's `Usage` in its definition
+  (Input is read, Output is written, InOut can be either, so look inside).
+- Match operands to parameters by position. A ladder call lists the instance
+  first, then only the parameters marked `Required`, in definition order.
+- Include function block references and structured text, not only rungs.
+- A tag on a rung that only ends in `NOP()` is displayed, not used.
+- A tag used only in a routine that is never called is not used either.
+
 ## Report
 
 In chat, no report file, as a numbered checklist (format in claude-workflow's
@@ -106,7 +146,7 @@ In chat, no report file, as a numbered checklist (format in claude-workflow's
 
 1. One line per check: letter, pass or fail, how many items were checked, and
    how many failed or were not checked. Passes are shown because Doug needs to
-   know the check was done.
+   know the check was done. Check E gets five lines, E1 to E5.
 2. Under a failed check, one item per finding: card and channel (or tag),
    current setting, recommended setting, and what goes wrong if it stays. Sort
    by rack, slot and channel, or by tag name.
