@@ -501,7 +501,8 @@ time and Doug has to delete them by hand.
 ### Translating an existing routine for another device (lesson, 2026-10-28)
 
 When a working routine is copied for a similar device:
-- Build it as a rung import that copies every rung, in order.
+- Build a whole sister routine as a routine-import file, following
+  `.claude/skills/plc-equipment-copy/SKILL.md`.
 - In the report, give a table of every source tag: mapped, guessed, newly
   created, or removed.
 - For each guess, name the rung it affects in that table. Never put a CHECK
