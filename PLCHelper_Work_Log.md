@@ -3,6 +3,15 @@
 
 ---
 
+### 2026-12-31 — no job number — new skill: plc-equipment-copy
+- **Work done:** Wrote `.claude/skills/plc-equipment-copy/` (`SKILL.md`, `CHANGELOG.md`): building the routines for a sister piece of equipment (B) as a functional copy of an existing one (A). One pointer line added to the Tasks section of `CLAUDE.md`. Written, not yet used on a job.
+- **What failed / what fixed it:** nothing failed.
+- **Decisions:** Doug's: no formal skill test runs; he will test it on the next routine copy.
+- **Learned:** nothing beyond what the skill records.
+- **Open / follow-up:** first use on a real routine copy.
+- **Billing note:** tool work.
+- **Source:** PLCHelper dispatch from the Assistant session, 2026-12-31.
+
 ### 2026-12-26 — no job number — TASK_012: last three alarm definitions recorded as imported
 - **Work done:** `LEVELIN3_AOI`, `VARSPD_AOI` and `MODVLV` alarm definition files confirmed imported by Doug, stated 2026-12-26. Nothing left to import. `PLCHelper_Tasks.md` and `PLCHelper_Status.md` updated. Finished.
 - **What failed / what fixed it:** nothing failed; both files still showed the three as waiting.
