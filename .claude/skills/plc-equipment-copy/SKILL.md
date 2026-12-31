@@ -17,8 +17,7 @@ steps below exist to catch those. Examples use P101A (the source, A) and P101B
 
 - PLCHelper `CLAUDE.md`: "Rung structure", "Rung comments and descriptions",
   "Translating an existing routine for another device" (the source-tag table
-  for the report). That section says to build a rung import; for a whole
-  sister routine use the routine file in step 8 instead.
+  for the report).
 - `PLCHelper_Lessons.md` (local file): search it for "import", "INTERLOCK_AOI"
   and "PIDE" before building.
 - `..\plc-aoi-upgrade-carry-forward\references\studio5000-tag-import-csv.md`:

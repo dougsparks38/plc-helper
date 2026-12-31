@@ -6,3 +6,4 @@ Change history for `PLCHelper\.claude\skills\plc-equipment-copy\SKILL.md`. Not l
 
 - Written at Doug's direction from the method worked through on one real equipment pair.
 - No formal skill test runs; Doug will test it on the next routine copy.
+- Later the same day: removed the sentence saying `CLAUDE.md` calls for a rung import; that `CLAUDE.md` bullet now matches this skill.
