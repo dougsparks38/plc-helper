@@ -1,6 +1,6 @@
 ---
 name: plc-final-checks
-description: Doug's final checks on a Studio 5000 (L5X) program before commissioning - analog channels set to 4 to 20 mA, engineering scaling with alarm limits inside it, setpoints and limits left at 0, alarms latched off, test bits, AFI rungs or placeholder routines left in, and the I/O list compared with the program's alias tags both ways. Read-only; gives a pass/fail list per check with the exact card, channel or tag. Use this whenever Doug says "final checks", "pre-commissioning check", "check my I/O configuration", "are these all 4 to 20", "compare the IO list to the program", "does every I/O point have an alias", "is every I/O tag used", or asks whether a program is ready to download, start up or commission, even if he does not name this skill. For alarm coverage and trip acknowledgment design, use plc-code-quality-audit instead.
+description: Doug's final checks on a Studio 5000 (L5X) program before commissioning - analog channels set to 4 to 20 mA, engineering scaling with alarm limits inside it, setpoints and limits left at 0, alarms latched off, test bits, AFI rungs or placeholder routines left in, and the I/O list compared both ways with the program's alias tags and with the PLC I/O drawings. Read-only; gives a pass/fail list per check with the exact card, channel or tag. Use this whenever Doug says "final checks", "pre-commissioning check", "check my I/O configuration", "are these all 4 to 20", "compare the IO list to the program", "check the IO list against the drawings", "do the IO drawings match the IO list", "does every I/O point have an alias", "is every I/O tag used", or asks whether a program is ready to download, start up or commission, even if he does not name this skill. For alarm coverage and trip acknowledgment design, use plc-code-quality-audit instead.
 ---
 
 # PLC Final Checks
@@ -16,11 +16,12 @@ form: what to look for, what fails, what to recommend.
 
 ## How to run
 
-1. Work from a fresh full-program L5X export and the current I/O list (check E).
-   State the export's name and time. If no I/O list was given, ask for it; run the
-   other checks meanwhile and report E as "not checked".
-2. Run every check below, with a script where possible, so every channel and tag
-   is covered and not just a sample.
+1. Work from a fresh full-program L5X export, the current I/O list (checks E and
+   F) and the latest revision of the PLC I/O drawings (check F). State the
+   export's name and time. If a document was not given, ask for it; run the other
+   checks meanwhile and report the ones that need it as "not checked".
+2. Run every check below, unless Doug asks for only some of them. Use a script
+   where possible, so every channel and tag is covered and not just a sample.
 3. Change nothing. This skill only reports; Doug decides each fix. Card channel
    settings are changed by hand in the module properties, offline.
 4. Do not guess a transmitter range, setpoint or limit. If the right value is not
@@ -139,6 +140,45 @@ Deciding whether a tag is used:
 - A tag on a rung that only ends in `NOP()` is displayed, not used.
 - A tag used only in a routine that is never called is not used either.
 
+### F. I/O list against the I/O drawings
+
+The panel is wired from the drawings and the program is written from the list.
+Where the two disagree, a device lands on a point the program reads as something
+else. Treat every mismatch as serious, and report both directions separately:
+
+- **F1. Every point on the list is on the drawings.**
+- **F2. Every point on the drawings is on the list.**
+
+For each point compare the rack and slot, the channel or point, the tag or
+device, and the signal direction (input or output). Also compare the card model
+in each slot, and the signal type where both documents show it.
+
+Versions:
+
+- Ask for the latest drawing revision, and do not assume the set in the folder is
+  the latest. Take the revision from the title block of each I/O sheet, because
+  sheets in one set can differ.
+- State the drawing number, revision and date, and the I/O list's file name and
+  version. If more than one I/O list is on hand, ask which one governs.
+
+Reading the drawings:
+
+- List the I/O sheets first, and account for every card and every point on them,
+  spares included. A point that is a spare in one document and used in the other
+  is a mismatch.
+- Look at the sheet image as well as the extracted text. Text pulled from a
+  drawing often loses which label belongs to which terminal.
+- Report a point that cannot be read as "not checked", with its sheet number. Do
+  not fill it in from the I/O list; that hides the very mismatch being looked for.
+- Settle the numbering (slots and points from 0 or 1) before calling a mass of
+  mismatches real. Small spelling differences in a tag are a note, not a fail.
+
+For each mismatch, give what the list says, what the drawing says with its sheet
+number, and **which side the program follows**: the list, the drawing or neither.
+That tells Doug whether the program has to change or only a document. Do not
+decide which document is right; that is a question for whoever owns them, and on
+a built panel the wiring itself has to be checked.
+
 ## Report
 
 In chat, no report file, as a numbered checklist (format in claude-workflow's
@@ -146,7 +186,9 @@ In chat, no report file, as a numbered checklist (format in claude-workflow's
 
 1. One line per check: letter, pass or fail, how many items were checked, and
    how many failed or were not checked. Passes are shown because Doug needs to
-   know the check was done. Check E gets five lines, E1 to E5.
+   know the check was done. Check E gets five lines, E1 to E5, and check F two,
+   F1 and F2, with the drawing revision and I/O list version compared. Put any F
+   mismatch first in the findings and call it serious.
 2. Under a failed check, one item per finding: card and channel (or tag),
    current setting, recommended setting, and what goes wrong if it stays. Sort
    by rack, slot and channel, or by tag name.

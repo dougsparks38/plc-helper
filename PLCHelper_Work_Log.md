@@ -3,6 +3,25 @@
 
 ---
 
+### 2027-01-01 — no job number — plc-final-checks: I/O list against I/O drawings added
+- **Work done:** Added check F to `.claude/skills/plc-final-checks/` (`SKILL.md`, `CHANGELOG.md`): a two-way comparison of the I/O list and the PLC I/O drawings by slot, point, tag or device, and signal direction. Every mismatch is reported as serious, with the side the program follows. Description updated. Written, not yet used on a job.
+- **What failed / what fixed it:** nothing failed.
+- **Decisions:** Approved by Doug, relayed by the Assistant session: extend this skill instead of making a new one.
+- **Learned:** nothing beyond what the skill records.
+- **Open / follow-up:** first use on a real drawing set.
+- **Billing note:** tool work.
+- **Source:** PLCHelper dispatch from the Assistant session, 2027-01-01.
+
+### 2027-01-01 — no job number — new skill: plc-comms-build
+- **Work done:** Wrote `.claude/skills/plc-comms-build/` (`SKILL.md`, `references/rung-template.md`, `CHANGELOG.md`): building PLC-to-PLC MSG communications, with a message state machine, `Comms_<Source>_to_<Destination>` arrays, one comms-lost alarm per partner PLC and a setup sheet for each MSG. A script confirmed that every template rung and branch ends in an output instruction. Written, not yet used on a job.
+  - Later the same day, after the first use on a job: the skill now always names the message routine `Comms_Messages` (one for all partner PLCs) and keeps it separate from the per-partner data routines. Doug's decision.
+- **What failed / what fixed it:** Rockwell's manual and help pages refused direct reads (403); the MSG facts come from search excerpts, and the skill says so.
+- **Decisions:** Approved by Doug, relayed by the Assistant session: keep the two additions to the existing state machine (one contact so that done wins over timeout in the same scan, and a catch-all rung for an unused state number), and keep the 35 s message timeout.
+- **Learned:** a message timer equal to the MSG's own default timeout (30 s) can move the state machine on while the old message is still open, so the timer must be the longer of the two.
+- **Open / follow-up:** first use on a real comms build.
+- **Billing note:** tool work.
+- **Source:** PLCHelper dispatch from the Assistant session, 2027-01-01.
+
 ### 2026-12-31 — no job number — new skill: plc-equipment-copy
 - **Work done:** Wrote `.claude/skills/plc-equipment-copy/` (`SKILL.md`, `CHANGELOG.md`): building the routines for a sister piece of equipment (B) as a functional copy of an existing one (A). One pointer line added to the Tasks section of `CLAUDE.md`. Written, not yet used on a job.
 - **What failed / what fixed it:** nothing failed.
